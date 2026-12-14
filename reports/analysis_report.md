@@ -6,15 +6,15 @@ Data: March 2006 to November 2026, monthly. Dependent variable: gold's monthly l
 
 | Driver | Before 2022: coef (t) | LMG | Since March 2022: coef (t) | LMG | Last 10 years: coef (t) | LMG |
 |---|---|---|---|---|---|---|
-| Real 10-yr yield (pp) | -8.931 (-5.11) | 19.8% | -3.069 (-1.70) | 8.7% | -6.544 (-4.20) | 13.2% |
-| Inflation expectations (pp) | 6.410 (2.97) | 4.1% | 17.024 (4.27) | 8.7% | 10.944 (4.33) | 3.8% |
-| US dollar index (%) | -0.696 (-3.45) | 12.8% | -1.218 (-4.99) | 19.4% | -0.848 (-4.51) | 14.9% |
-| S&P 500 (%) | -0.306 (-2.94) | 2.6% | -0.140 (-0.62) | 1.6% | -0.211 (-1.78) | 1.0% |
-| Brent oil (%) | 0.003 (0.12) | 0.8% | -0.023 (-0.55) | 0.8% | -0.036 (-2.30) | 0.7% |
-| VIX (%) | 0.002 (0.10) | 0.9% | 0.008 (0.19) | 0.5% | -0.003 (-0.17) | 0.4% |
-| Last month's gold move (%) | -0.006 (-0.08) | 0.6% | 0.316 (3.29) | 10.9% | 0.314 (4.41) | 9.8% |
-| Constant | 0.734 (3.55) |  | 1.342 (3.73) |  | 0.992 (3.94) |  |
-| R², n | 41.5% | n = 192 | 50.5% | n = 57 | 43.8% | n = 120 |
+| Real 10-yr yield (pp) | -8.934 (-5.12) | 19.8% | -3.047 (-1.68) | 8.7% | -6.528 (-4.18) | 13.2% |
+| Inflation expectations (pp) | 6.412 (2.96) | 4.1% | 16.993 (4.27) | 8.7% | 10.916 (4.32) | 3.8% |
+| US dollar index (%) | -0.696 (-3.44) | 12.8% | -1.218 (-4.98) | 19.4% | -0.847 (-4.50) | 14.9% |
+| S&P 500 (%) | -0.304 (-2.91) | 2.5% | -0.135 (-0.60) | 1.6% | -0.205 (-1.73) | 1.0% |
+| Brent oil (%) | 0.003 (0.12) | 0.8% | -0.023 (-0.54) | 0.8% | -0.036 (-2.29) | 0.7% |
+| VIX (%) | 0.002 (0.13) | 0.9% | 0.009 (0.22) | 0.5% | -0.002 (-0.11) | 0.4% |
+| Last month's gold move (%) | -0.006 (-0.08) | 0.6% | 0.315 (3.29) | 10.9% | 0.314 (4.41) | 9.8% |
+| Constant | 0.732 (3.53) |  | 1.337 (3.71) |  | 0.985 (3.90) |  |
+| R², n | 41.5% | n = 192 | 50.6% | n = 57 | 43.8% | n = 120 |
 
 LMG splits each period's R² among the drivers, so the LMG column sums to R².
 
@@ -22,7 +22,7 @@ LMG splits each period's R² among the drivers, so the LMG column sums to R².
 
 Chow test at March 2022: F = 3.11, p = 0.0023.
 
-Strongest break dates in a scan of all candidates (F): May 2009 (5.62), Jun 2009 (5.53), Aug 2009 (5.40), Apr 2009 (5.37), Nov 2008 (5.37). The F values are descriptive; a sup-F scan needs Andrews critical values, not the standard F table.
+Strongest break dates in a scan of all candidates (F): May 2009 (5.66), Jun 2009 (5.56), Aug 2009 (5.43), Nov 2008 (5.42), Apr 2009 (5.40). The F values are descriptive; a sup-F scan needs Andrews critical values, not the standard F table.
 
 ## 3. Yearly gap against the pre-2022 drivers (log points)
 
@@ -34,7 +34,7 @@ Strongest break dates in a scan of all candidates (F): May 2009 (5.62), Jun 2009
 | 2019 | 16.8 | +7.9 |
 | 2020 | 22.8 | +2.4 |
 | 2021 | -3.7 | -4.8 |
-| 2022 | 0.4 | +14.1 |
+| 2022 | 0.4 | +14.2 |
 | 2023 | 11.9 | +12.5 |
 | 2024 | 26.8 | +30.1 |
 | 2025 | 48.7 | +37.1 |
@@ -58,7 +58,7 @@ Real-yield level coefficient on the next 3-month return (full sample): +2.70 (t 
 
 Does this month's gap against the drivers predict the next month? coef +0.110, t = 1.39, R² = 0.7%.
 
-Does this month's gap against the drivers predict the next three months? coef +0.344, t = 1.68, R² = 1.7%.
+Does this month's gap against the drivers predict the next three months? coef +0.344, t = 1.67, R² = 1.7%.
 
 ## 5. Are the projection ranges calibrated?
 

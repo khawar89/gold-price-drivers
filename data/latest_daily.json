@@ -1,6 +1,6 @@
 {
   "asof": "11 December 2026",
-  "note": "Prefilled today values: gold is the LBMA morning price of 10 December 2026; real yield (10 Dec), breakeven (11 Dec), VIX (11 Dec), GVZ (11 Dec) and S&P 500 (11 Dec) are FRED closes; Brent is the FRED close of 8 Dec; the dollar index is rebuilt from Fed exchange rates of 4 Dec.",
+  "note": "Prefilled today values: gold is the November 2026 monthly average (replace it with today's spot price); real yield (10 Dec), breakeven (11 Dec), VIX (11 Dec), GVZ (11 Dec) and S&P 500 (11 Dec) are FRED closes; Brent is the FRED close of 8 Dec; the dollar index is rebuilt from Fed exchange rates of 4 Dec.",
   "v": {
     "real": 2.8,
     "be": 2.09,
@@ -9,6 +9,6 @@
     "oil": 101.36,
     "spx": 7066.17,
     "dxy": 104.8,
-    "gold": 3769.6
+    "gold": 3821.0
   }
 }
