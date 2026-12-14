@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this explorer or its code, please cite it as below."
+title: "What moves the gold price? An interactive, transparent model of gold's drivers"
+authors:
+  - family-names: Naeem
+    given-names: Khawar
+version: 1.0.0
+date-released: 2026-12-14
+url: "https://khawar89.github.io/gold-price-drivers/"
+repository-code: "https://github.com/khawar89/gold-price-drivers"
+license: MIT
+keywords:
+  - gold price
+  - real interest rates
+  - US dollar
+  - regression
+  - out-of-sample forecasting
+  - central bank gold demand

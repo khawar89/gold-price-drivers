@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold price drivers explorer</title>
+<meta name="claude:search" content="An interactive explorer of what moves the world gold price, built on 20 years of monthly data for gold, the S&P 500, the US dollar, oil, real interest rates, inflation expectations and volatility. You enter this month's values to see which drivers helped or hurt gold and get a calibrated one- and three-month price range, switch regimes to read each driver's weight, replay months like the 2026 Iran war shock in a simulator, and read a learning section and a critique of the assumptions. Looks like a research poster with a navy title band, white panels and a magenta highlight; similar to the World Gold Council's return attribution model.">
+<meta name="description" content="What moves the world gold price: a transparent, interactive model of the dollar, real yields, inflation expectations, stocks, oil and volatility from 2006, the 2022 regime shift, the 2026 Iran war, and a monthly check-in tool.">
+<meta property="og:title" content="What moves the gold price? An interactive explorer">
+<meta property="og:description" content="Twenty years of monthly data, a transparent regression, the 2022 central-bank regime shift, the 2026 Iran war, and a monthly check-in that gives a calibrated price range.">
+<meta property="og:image" content="https://khawar89.github.io/gold-price-drivers/assets/social-card.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 25 9.5 9h13L27 25z' fill='%23c9971c'/%3E%3Cpath d='M9.5 9h13l-1.6 6H11.1z' fill='%23f2d27a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--band:light-dark(#0b1f4b,#070f26);--bg:light-dark(#f3f5f9,#0b1633);--panel:light-dark(#ffffff,#12224a);--ink:light-dark(#14161a,#e8ecf5);--mute:light-dark(#596172,#9aa4b8);--rule:light-dark(#e1e5ec,#2a3d6e);--acc:light-dark(#e0115f,#ff4d8d);--gold:light-dark(#9a6b00,#e3b341);--gold2:light-dark(#d9a520,#f0c95a);
+--real:light-dark(#257de0,#338ced);--be:light-dark(#00b894,#00a888);--dxy:light-dark(#f47230,#e76624);--risk:light-dark(#6a4ce2,#9887ef);--mom:light-dark(#f2a600,#d28e05);--un:light-dark(#e0115f,#e24d8b);--oil:light-dark(#ec4647,#eb6263);--vix:light-dark(#008a17,#0aac23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
+h2{font-size:clamp(24px,3.2vw,34px);max-width:30ch}
+p{max-width:70ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.panel{background:var(--panel);border-radius:14px;padding:clamp(14px,2.2vw,24px)}
+.lede{color:var(--mute);margin:10px 0 18px}
+.note{font-size:13px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.btns button,select,input[type=number]{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.btns button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+svg text{font-family:"Red Hat Text",system-ui,sans-serif}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:8px;white-space:nowrap;z-index:5;display:none}
+.chart{position:relative;width:100%}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--band);color:#fff}
+.hero h1{font-size:clamp(32px,4.6vw,52px);max-width:22ch}
+.hero .lede{color:#c9d3ea;max-width:62ch;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:22px 0 26px}
+.fig b{display:block;font:700 clamp(26px,3vw,34px)/1.1 "Red Hat Display",sans-serif}
+.fig span{font-size:14px;color:#c9d3ea}
+.fig.hot b{color:#ff6b9e}
+.by{font-size:14px;color:#c9d3ea;margin:-8px 0 16px}
+.by a{color:#fff}
+.ctl{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between}
+.ctl .lab{font-size:14px;color:var(--mute)}
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <h1>Gold follows the dollar and real interest rates, not the stock market or the war headlines</h1>
+  <p class="lede">Twenty years of monthly data: gold rises when the dollar and inflation-adjusted interest rates fall. Its link to US stocks is weak and flips sign. In 2026 the Iran war pushed oil up, the oil shock pushed the Fed towards hikes, and gold fell from $5,502 on 29 January to about $3,770 in December, down 31%.</p>
+  <div class="figs">
+   <div class="fig"><b id="f1"></b><span id="f1l">Gold, latest monthly average (USD/oz)</span></div>
+   <div class="fig hot"><b id="f2"></b><span id="f2l">Below the recent monthly-average peak</span></div>
+   <div class="fig"><b id="f3"></b><span>Correlation of monthly gold and S&amp;P 500 returns, before 2022 → since 2022</span></div>
+   <div class="fig"><b id="f4"></b><span>Share of monthly gold moves the drivers explain since 2022</span></div>
+  </div>
+  <p class="by">Analysis by Khawar Naeem, written December 2026, data through <span id="dThru"></span>. Educational, not investment advice. <a href="https://github.com/khawar89/gold-price-drivers">Code and data on GitHub</a>.</p>
+  <div class="panel" style="color:var(--ink)">
+   <div class="ctl">
+    <div><span class="lab">Window</span><div class="btns" id="winB"></div></div>
+    <div><span class="lab">Compare with</span><div class="btns" id="drvB"></div></div>
+   </div>
+   <div class="chart" id="heroC"></div>
+   <div class="chart" id="stripC"></div>
+   <p class="note" id="heroNote">Monthly averages. Grey lines mark events (unlabelled ones: Fed hikes in March 2022, the April 2026 ceasefire, the June peace memorandum and the October attacks on Saudi oil); hover or tap the chart to read values and event names. The lower panel shows the chosen driver on its own scale, so you can see the two move together or apart without a misleading second axis.</p>
+  </div>
+ </div>
+</header>
+
+<style>
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--rule)}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:18px}
+nav a:hover,nav a:focus-visible{background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:4}}
+</style>
+<nav class="scroll" aria-label="Sections"><a href="#question">The question</a><a href="#checkin">Monthly check-in</a><a href="#weights">Weights</a><a href="#stocks">Stocks</a><a href="#break">2022 break</a><a href="#war">Iran war</a><a href="#sim">Simulator</a><a href="#timing">Timing</a><a href="#rules">Rules</a><a href="#learn">Learn</a><a href="#critique">Assumptions</a><a href="#method">Method</a></nav>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:18px}
+.step{border-top:3px solid var(--ink);padding-top:10px}
+.step h3{font-size:18px;margin-bottom:6px}
+.step p{margin:0;font-size:15px;color:var(--mute)}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px;align-items:start}
+@media(max-width:760px){.ask{grid-template-columns:1fr}}
+.ask div{padding:14px 16px;border-radius:12px;background:var(--panel)}
+.ask .new{border:2px solid var(--acc)}
+.ask small{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+</style>
+<section class="band" id="question">
+ <div class="wrap">
+  <h2>A sharper question gets a more useful answer</h2>
+  <div class="ask" style="margin-top:18px">
+   <div><small>Your starting question</small>Is gold correlated with the US stock market, and what drives it?</div>
+   <div class="new"><small>The question that helps buying and selling</small>Which forces move the world gold price, how strongly, and over what horizon; how did they change after 2022 and during the 2026 Iran war; and since no one can predict next month, which buying and selling rules still hold up?</div>
+  </div>
+  <div class="steps">
+   <div class="step"><h3>What moves gold each month?</h3><p>A transparent regression puts weights on seven drivers, in the same family as the World Gold Council's attribution model.</p></div>
+   <div class="step"><h3>Is the stock link stable?</h3><p>No. The correlation swings between negative and positive, so stocks make a poor guide.</p></div>
+   <div class="step"><h3>Why did a war year hurt gold?</h3><p>Oil fed inflation, inflation pushed rates and the dollar up, and both weigh on gold.</p></div>
+   <div class="step"><h3>Can it time a trade?</h3><p>Tested honestly, out of sample: no. The model explains moves after the fact and helps you know what to watch.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.ci{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:960px){.ci{grid-template-columns:1fr}}
+.inp{width:100%;border-collapse:collapse;font-size:14px}
+.inp th,.inp td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.inp input{width:100%;max-width:8.5em;font:inherit;font-size:16px;min-height:40px;padding:0 8px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);text-align:right}
+.inp a{color:var(--real);font-size:13px}
+.out .big{font-size:clamp(28px,4vw,40px)}
+.out .big.up{color:var(--be)}.out .big.dn{color:var(--acc)}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;font-size:14px;margin:8px 0}
+.dl b{text-align:right;font-variant-numeric:tabular-nums}
+.dl .h{color:var(--be)}.dl .x{color:var(--acc)}
+.rng{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:10px 0}
+.rng div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.rng b{display:block;font:700 20px/1.2 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.rng span{font-size:13px;color:var(--mute)}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.act button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.act button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+#checkin{background:var(--panel);border-block:1px solid var(--rule)}
+#checkin .panel{background:var(--bg)}
+#checkin .rng div{background:var(--panel)}
+#checkin .inp input{background:var(--panel)}
+</style>
+<section class="band" id="checkin">
+ <div class="wrap">
+  <h2>Your monthly check-in: enter today's values, get the reading and a one-month range</h2>
+  <p class="lede">Prefilled with the latest values available at the last data refresh (<span id="ciAsof"></span>); replace them on the day you use it. The reference column holds last month's values: by default the latest monthly averages (<span id="ciRefM"></span>), or your last saved entry. Press "Save today" and next month this page compares against it, building your own record.</p>
+  <div class="ci">
+   <div class="panel">
+    <div class="ctl"><div><span class="lab">Compare against</span><div class="btns" id="refB"></div></div><div><span class="lab">Weights from</span><div class="btns" id="ciW"></div></div></div>
+    <div class="scroll"><table class="inp stack" id="ciT"></table></div>
+    <div class="act"><button type="button" class="pri" id="ciSave">Save today as my baseline</button><button type="button" id="ciCopy">Copy my log (CSV)</button><button type="button" id="ciClear">Clear log</button></div>
+    <p class="note" id="ciMsg"></p>
+    <div id="ciLog"></div>
+   </div>
+   <div class="panel out">
+    <div class="note">Gold since your reference</div>
+    <div class="big" id="ciG"></div>
+    <div class="note" id="ciGx"></div>
+    <h3 style="font-size:17px;margin-top:14px">Which drivers helped and which hurt</h3>
+    <div class="dl" id="ciD"></div>
+    <p style="font-size:15px;margin:8px 0" id="ciGap"></p>
+    <h3 style="font-size:17px;margin-top:14px">Projection range from today's price</h3>
+    <div class="rng" id="ciR"></div>
+    <div class="chart" id="fanC"></div>
+    <p style="font-size:15px;margin:8px 0" id="ciCond"></p>
+    <p class="note">The centre is today's price because no tested signal predicts the direction (see "Timing" below). Ranges use the gold volatility index when you enter it, else the last 12 months' realised volatility scaled from monthly averages to spot (×√1.5) and widened to the coverage achieved out of sample since 2008 (1.11σ and 2.44σ for one month; 1.37σ and 2.86σ for three).</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.wgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.wgrid{grid-template-columns:1fr}}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;gap:8px;align-items:center;margin:7px 0;font-size:14px}
+.bar i{display:block;height:14px;border-radius:0 4px 4px 0;min-width:2px}
+.bar .tr{background:var(--rule);border-radius:0 4px 4px 0}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.sens{width:100%;border-collapse:collapse;font-size:14px}
+.sens th,.sens td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+.sens td:nth-child(2),.sens th:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;border:1px solid var(--rule);white-space:nowrap}
+.tag.s{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.cust{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+</style>
+<section class="band" id="weights">
+ <div class="wrap">
+  <h2>The weights: what explains gold's monthly moves</h2>
+  <p class="lede">Each bar is one driver's share of gold's month-to-month variation, split fairly among correlated drivers (Shapley/LMG decomposition). Pick a period and watch the weights shift.</p>
+  <div class="btns" id="regB"></div>
+  <div class="cust"><label for="ys">Custom: from</label><select id="ys"></select><label for="ye">to</label><select id="ye"></select><button id="yGo" class="btnx" style="font:inherit;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--rule);background:var(--panel);color:var(--ink)">Estimate</button></div>
+  <div class="wgrid" style="margin-top:14px">
+   <div class="panel"><h3 style="font-size:18px" id="wTitle"></h3><div id="wBars"></div><p class="note" id="wNote"></p></div>
+   <div class="panel"><h3 style="font-size:18px">Sensitivity: a typical month's move in each driver</h3>
+    <div class="scroll"><table class="sens" id="sens"></table></div>
+    <p class="note">"Typical move" is one standard deviation of that driver's monthly change in the chosen period. Strength labels come from Newey-West t-statistics: strong |t| ≥ 2.6, clear ≥ 2, weak ≥ 1.65, otherwise indistinguishable from noise. "Last month's gold move" partly reflects the use of monthly average prices, which adds some persistence by construction.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.db{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 6.5em;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.db .tk{position:relative;height:18px}
+.db .tk::before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:var(--rule)}
+.db .ln{position:absolute;top:8px;height:3px;border-radius:2px;background:var(--rule)}
+.db .d0,.db .d1{position:absolute;top:3px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%}
+.db .d0{border:2.5px solid var(--mute);background:var(--panel)}
+.db em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.lg .o::before{background:var(--panel)!important;border:2.5px solid var(--mute);border-radius:50%!important;width:9px!important;height:9px!important}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap panel">
+  <h3 style="font-size:20px">How the weights shifted after 2022</h3>
+  <div class="lg"><span class="o">Before 2022</span><span style="--c:var(--ink)">Since 2022 (filled, in the driver's colour)</span></div>
+  <div id="dumb"></div>
+  <p class="note" id="dumbN"></p>
+ </div>
+</section>
+
+<section class="band" id="stocks" style="padding-top:0">
+ <div class="wrap">
+  <h2>Gold and US stocks: the relationship keeps changing sign</h2>
+  <p class="lede">Rolling correlation of monthly returns. Above zero they move together; below zero they move opposite. Switch the driver to compare: the dollar and real yields stay reliably negative, the S&amp;P 500 does not.</p>
+  <div class="panel">
+   <div class="ctl"><div><span class="lab">Driver</span><div class="btns" id="rcD"></div></div><div><span class="lab">Window</span><div class="btns" id="rcW"></div></div></div>
+   <div class="chart" id="rcC"></div>
+   <p class="note" id="rcNote"></p>
+  </div>
+ </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.big{font:700 clamp(36px,5vw,56px)/1 "Red Hat Display",sans-serif;color:var(--acc)}
+</style>
+<section class="band" id="break" style="padding-top:0">
+ <div class="wrap">
+  <h2>Since 2022, central-bank buying has lifted gold far above its old real-yield anchor</h2>
+  <p class="lede">From 2006 to 2021, one variable did most of the work: when the 10-year inflation-protected (TIPS) yield fell, gold rose. Then Western sanctions froze Russia's reserves in 2022, and central banks bought more than 1,000 tonnes a year from 2022 to 2024. Real yields climbed, but gold climbed further.</p>
+  <div class="two">
+   <div class="panel"><div class="ctl"><h3 style="font-size:18px">Gold in today's dollars vs the price real yields alone would imply</h3><div class="btns" id="lvB"></div></div><div class="lg" id="lvL"></div><div class="chart" id="lvC"></div><p class="note">The implied line uses the 2006 to 2021 relationship between log real gold and the 10-year TIPS yield (R² <span id="lvR2"></span>), applied to every month. Prices are deflated to November 2026 dollars with US CPI (October 2025 CPI is missing from the source and interpolated).</p></div>
+   <div class="panel"><div class="big" id="prem"></div><p style="margin-top:6px">above the price the pre-2022 real-yield relationship implies today. That gap is what analysts call the structural bid.</p>
+    <h3 style="font-size:18px;margin-top:18px">Gold's yearly return not explained by the pre-2022 drivers</h3>
+    <div id="gapBars"></div>
+    <p class="note">Each bar is the actual log return minus the return the pre-2022 regression predicts from that year's moves in all seven drivers. Central-bank net purchases from the World Gold Council: 1,082 t (2022), 1,037 t (2023), 1,092 t (2024), 863 t (2025), 675 t in the first three quarters of 2026.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:16px 0}
+.chain div{flex:1 1 150px;background:var(--panel);border-radius:10px;padding:10px 12px;font-size:14px}
+.chain div b{display:block;font-size:15px}
+.chain .neg{border-left:4px solid var(--acc)}
+.chain .pos{border-left:4px solid var(--be)}
+.sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.sm .panel{padding:12px}
+.sm h3{font-size:16px}
+.sm p{margin:0;font-size:13px;color:var(--mute)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0}
+.lg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+</style>
+<section class="band" id="war" style="padding-top:0">
+ <div class="wrap">
+  <h2>The Iran war: oil soared, and gold fell</h2>
+  <p class="lede">The US–Iran war began in late February 2026. Gold had already run up on fear in January and February, then fell as the oil shock turned into an interest-rate shock. A ceasefire came on 7 April, a peace memorandum was signed at Versailles on 17 June, and Houthi attacks on Saudi oil sites in October pushed Brent above $110 again. The Fed raised rates on 9 December. (Written December 2026.)</p>
+  <div class="chain">
+   <div class="pos"><b>War and Hormuz closure</b>Fear trade: a brief safe-haven bid, mostly before the fighting started</div>
+   <div class="neg"><b>Oil up about 65%</b>Brent's monthly average went from $71 in February to $117 in April; inflation expectations rise</div>
+   <div class="neg"><b>Fed turns hawkish</b>Four expected 2026 cuts shrank to one by April, then a hike in December</div>
+   <div class="neg"><b>Real yields and dollar up</b>The two strongest negative drivers of gold</div>
+   <div class="neg"><b>Momentum reverses</b>Investors who chased the 2025 rally sold; the structural bid paused</div>
+  </div>
+  <div class="panel" style="margin-bottom:18px">
+   <div class="ctl"><h3 style="font-size:18px" id="atH">Month by month: what moved gold over the last 12 months</h3><div class="btns" id="atB"></div></div>
+   <div class="lg" id="atL"></div>
+   <div class="chart" id="atC"></div>
+   <p class="note" id="atNote"></p>
+   <details><summary class="note" style="cursor:pointer">Show as a table</summary><div class="scroll"><table class="sens" id="atT"></table></div></details>
+  </div>
+  <h3 style="font-size:20px;margin:6px 0 4px">Six wars: oil jumps, gold barely moves, and what follows depends on interest rates</h3>
+  <p class="note" style="margin:0 0 10px">Monthly averages indexed to 100 in the month before the war (dashed line); three months before to six months after.</p>
+  <div class="lg"><span style="--c:var(--gold)">Gold</span><span style="--c:var(--oil)">Brent oil</span></div>
+  <div class="sm" id="evC"></div>
+ </div>
+</section>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.sim{grid-template-columns:1fr}}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:4px 10px;align-items:center;margin:10px 0}
+.sl label{font-size:14px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.res .big{color:var(--ink)}
+.res .big.up{color:var(--be)}.res .big.dn{color:var(--acc)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px;margin-top:12px}
+.kv b{font-variant-numeric:tabular-nums;text-align:right}
+.contrib .bar{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.6em}
+.cbar{position:relative;height:14px}
+.cbar i{position:absolute;top:0;height:14px;border-radius:3px}
+.cbar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--mute)}
+</style>
+<section class="band" id="sim" style="padding-top:0">
+ <div class="wrap">
+  <h2>Play with it: what would gold do if…</h2>
+  <p class="lede">Set one month's moves in each driver, or replay a real month. The model returns gold's implied move with its uncertainty range. Replays show what actually happened next to the model.</p>
+  <div class="panel">
+   <span class="lab note">Presets</span><div class="btns" id="preB"></div>
+   <span class="lab note">Weights from</span><div class="btns" id="smB"></div>
+   <div class="sim">
+    <div id="sliders"></div>
+    <div class="res">
+     <div class="note">Model-implied gold move this month</div>
+     <div class="big" id="simOut"></div>
+     <div class="note" id="simBand"></div>
+     <div class="kv">
+      <span><label for="px">Starting gold price (USD/oz)</label></span><input type="number" id="px" value="" step="10" style="width:7.5em;text-align:right">
+      <span>Implied price, USD/oz</span><b id="pUSD"></b>
+      <span>24K, QAR per gram</span><b id="pQ24"></b>
+      <span>22K, QAR per gram</span><b id="pQ22"></b>
+      <span id="actL">Actual gold move that month</span><b id="act"></b>
+     </div>
+     <p style="font-size:14px;margin:12px 0 0"><label><input type="checkbox" id="drift"> Add the period's average unexplained drift (<span id="driftV"></span> a month)</label></p>
+     <div class="contrib" id="simC" style="margin-top:12px"></div>
+     <p class="note">Default starting price is the latest prefilled gold price from the check-in; type today's price. QAR figures use the 3.64 riyal peg and 31.1035 grams per troy ounce, before any dealer premium or making charge. The drift box is off by default because the 2022 to 2025 drift vanished in 2026.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.oos .bar{grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.2em}
+</style>
+<section class="band" id="timing" style="padding-top:0">
+ <div class="wrap">
+  <h2>Can any of this tell you when to buy or sell? Not month to month</h2>
+  <p class="lede">Each model was re-estimated every month from 2011 using only data available at the time, then asked to predict gold over the following one and three months (skipping one month, so averaging cannot fake a signal). A score above zero beats simply assuming gold's past average return.</p>
+  <div class="two">
+   <div class="panel oos"><h3 style="font-size:18px">Out-of-sample skill, 3-month horizon (R², %)</h3><div id="oosB"></div><p class="note">Bars to the left of the centre line did worse than the naive average. <span id="oosHit"></span> The best score, from the real-yield level, has the opposite sign to theory: high real yields were followed by gains, mostly in 2023 to 2025. That looks like an artefact of one regime, not a timing signal.</p></div>
+   <div class="panel"><h3 style="font-size:18px">What this means for a buyer</h3>
+    <p>The drivers explain about half of each month's move after the fact, yet nothing known today reliably predicts the next move. Gold fell in <b id="tm1"></b> of months since 2006, and in <b id="tm2"></b> of rolling 12-month periods; its worst 12 months lost <b id="tm3"></b> (to <span id="tm4"></span>) and its deepest fall from a peak was <b id="tm5"></b> (<span id="tm6"></span>). On monthly averages it is <b id="tm7"></b> below its all-time high now.</p>
+    <p style="margin-bottom:0">So the model is a dashboard, not a timer. Use it to know which risk you carry: if real yields and the dollar rise, gold will most likely suffer, war or no war.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}
+.rules div{background:var(--panel);border-radius:12px;padding:14px 16px}
+.rules h3{font-size:17px;margin-bottom:6px}
+.rules p{margin:0;font-size:15px}
+.watch{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.watch th,.watch td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+</style>
+<section class="band" id="rules" style="padding-top:0">
+ <div class="wrap">
+  <h2>Rules that hold up when the next move is unknowable</h2>
+  <div class="rules">
+   <div><h3>Decide the role first</h3><p>Gold works as insurance against a falling dollar, falling real rates and financial stress. It does not reliably protect against an oil-driven inflation shock that makes the Fed hike, as 2026 showed.</p></div>
+   <div><h3>Buy in instalments</h3><p>Monthly moves of ±3 to 5% are noise the model cannot forecast. Spreading purchases over months removes the need to guess the bottom.</p></div>
+   <div><h3>Count costs before timing</h3><p>The gap between a dealer's buy and sell prices, plus making charges on jewellery, can exceed a typical month's move. For saving rather than wearing, bars and coins usually carry lower premiums. Ask for both prices before you buy.</p></div>
+   <div><h3>Rebalance, don't chase</h3><p>Momentum ruled 2025 and then reversed hard in 2026. Selling a little after big rallies and adding after big falls back to a fixed share avoids chasing either way.</p></div>
+  </div>
+  <div class="panel" style="margin-top:18px">
+   <h3 style="font-size:18px">The watch list, in order of weight since 2022</h3>
+   <div class="scroll"><table class="watch">
+    <thead><tr><th>Signal</th><th>Where to look</th><th>Good for gold when</th></tr></thead>
+    <tbody>
+     <tr><td>US dollar index (DXY)</td><td>Any market site; FRED broad dollar index</td><td>The dollar weakens</td></tr>
+     <tr><td>Inflation expectations (10-yr breakeven)</td><td>FRED series T10YIE</td><td>Expectations rise without the Fed reacting</td></tr>
+     <tr><td>10-yr real yield (TIPS)</td><td>FRED series DFII10</td><td>Real yields fall, usually when the Fed cuts</td></tr>
+     <tr><td>Fed path</td><td>FOMC statements; market rate-cut pricing</td><td>Markets price more cuts</td></tr>
+     <tr><td>Central-bank and ETF demand</td><td>World Gold Council monthly statistics</td><td>Official buying and ETF inflows stay strong</td></tr>
+     <tr><td>Oil and war news</td><td>Brent price; Strait of Hormuz shipping</td><td>Rarely directly: oil spikes have hurt gold when they made the Fed hawkish</td></tr>
+    </tbody></table></div>
+   <p class="note">General information, not personal financial advice. The World Gold Council's own 2027 scenarios: roughly flat (±5%) if conditions hold, about 10% lower if US yields rise well above 5% with a strong dollar, and 10 to 20% higher in a rate-cutting cycle with a weaker dollar.</p>
+  </div>
+ </div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px}
+.cards div{background:var(--panel);border-radius:12px;padding:14px 16px;border-top:4px solid var(--c,var(--ink))}
+.cards h3{font-size:17px;margin-bottom:6px}
+.cards p{margin:0 0 6px;font-size:15px}
+.eq{font:500 clamp(15px,1.9vw,19px)/1.6 "Red Hat Display",sans-serif;background:var(--panel);border-radius:12px;padding:14px 18px;margin-top:16px;overflow-x:auto}
+.eq b{color:var(--acc)}
+.gl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 24px;margin-top:14px}
+.gl p{margin:6px 0;font-size:15px}
+</style>
+<section class="band" id="learn" style="padding-top:0">
+ <div class="wrap">
+  <h2>Learn: the knowledge baseline in one screen</h2>
+  <p class="lede">Gold pays no interest and has no earnings, so its price is set by how attractive it is to hold compared with the alternatives, and by who is buying. Every driver below works through one of those two channels.</p>
+  <div class="eq">Gold monthly return ≈ <b>α</b> + β₁·Δreal yield + β₂·Δinflation expectations + β₃·dollar return + β₄·S&amp;P return + β₅·oil return + β₆·VIX change + β₇·last month's gold return + ε<br><span class="note">α is the drift no driver explains (the central-bank era showed up here); ε is everything else. The weights section estimates the β's; LMG splits R² among them.</span></div>
+  <div class="cards">
+   <div style="--c:var(--real)"><h3>Real interest rates: the opportunity cost</h3><p>The 10-year TIPS yield is what a safe bond pays after inflation. When it rises, holding a metal that pays nothing costs more, so gold falls. Before 2022 this was the strongest single driver.</p></div>
+   <div style="--c:var(--dxy)"><h3>The US dollar: the pricing currency</h3><p>Gold is priced in dollars. A stronger dollar makes gold dearer for buyers in euros, rupees or yuan, which cuts demand. Since 2022 this is the largest weight. Because the riyal is pegged to the dollar, the dollar gold price is effectively the Doha price.</p></div>
+   <div style="--c:var(--be)"><h3>Inflation expectations: the hedge motive</h3><p>The breakeven rate is the inflation that bond markets expect. When it rises while real yields hold still, people buy gold as protection. If the Fed answers with hikes, the real-yield channel overrides it, as in 2026.</p></div>
+   <div style="--c:var(--un)"><h3>Central banks: the price-insensitive buyer</h3><p>After Russia's reserves were frozen in 2022, central banks bought more than 1,000 tonnes a year in 2022 to 2024, and 863 tonnes in 2025, to hold reserves outside the dollar system. They buy for strategy, not yield, which is why gold rose through high real rates.</p></div>
+   <div style="--c:var(--risk)"><h3>Stocks, oil and fear: weak and unstable</h3><p>In a crash gold can rise as a haven, or fall as investors sell what they can to raise cash (March 2020). Oil matters mostly through inflation and the Fed. None of these carries a reliable sign month to month.</p></div>
+   <div style="--c:var(--mom)"><h3>Momentum and positioning</h3><p>ETF flows and futures positioning amplify trends: they drove 2025 up and 2026 down. The World Gold Council's model put momentum as the largest share of 2026's moves. Momentum helps explain, but switches without warning.</p></div>
+  </div>
+  <div class="gl">
+   <p><b>Correlation vs cause.</b> Two series can move together because one news event (a Fed decision) moves both. The weights here measure association.</p>
+   <p><b>R².</b> The share of gold's monthly variation the drivers account for: about 40 to 50% here, so half of each month is news the model cannot see.</p>
+   <p><b>In-sample vs out-of-sample.</b> Fitting history is easy; predicting data the model has not seen is the real test. Gold fails it month to month.</p>
+   <p><b>Volatility clusters.</b> Calm months follow calm months and wild ones follow wild ones, so the size of the next move is forecastable even when its direction is not. That is why the check-in gives a range.</p>
+   <p><b>GVZ.</b> The options market's expected annual volatility of gold. Divide by √12 (about 3.46) for a one-month standard deviation: GVZ 29.5 means roughly ±8.5%.</p>
+   <p><b>Monthly average vs spot.</b> The history here uses monthly averages, which smooth swings. Your check-in uses spot prices, so its ranges are scaled up to match.</p>
+  </div>
+  <div class="panel" style="margin-top:18px"><h3 style="font-size:18px">A ten-minute monthly routine</h3>
+   <p style="margin:6px 0 0">Enter the seven values in the check-in and save. Read which drivers helped or hurt. Note the one-month range, and treat a move outside the 95% band as a sign that something new is going on (a war, a policy shift, a central-bank surprise). Then read the World Gold Council's monthly market commentary, which uses the same driver logic with daily data.</p></div>
+ </div>
+</section>
+
+<style>
+.crit{width:100%;border-collapse:collapse;font-size:14px}
+.crit th,.crit td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.crit td:last-child{white-space:nowrap}
+.v{display:inline-block;font-size:12px;padding:2px 8px;border-radius:10px;border:1px solid var(--rule)}
+.v.ok{border-color:var(--be)}.v.no{border-color:var(--acc);color:var(--acc)}
+</style>
+<section class="band" id="critique" style="padding-top:0">
+ <div class="wrap">
+  <h2>Assumptions, tested and critiqued</h2>
+  <p class="lede">A second pass over the work. Each assumption the page relies on, why it could be wrong, what was checked, and the verdict.</p>
+  <div class="panel scroll"><table class="crit stack">
+   <thead><tr><th>Assumption</th><th>Why it could be wrong</th><th>What was checked</th><th>Verdict</th></tr></thead>
+   <tbody>
+    <tr><td>Weights are constant within a regime</td><td>Relationships drift continuously, not at one date</td><td>Chow test at March 2022: F = 3.1, p = 0.002. A scan of every possible break date finds larger F statistics in mid-2009, after the financial crisis</td><td><span class="v">Partly holds</span></td></tr>
+    <tr><td>Drivers cause gold's moves</td><td>Fed news moves the dollar, yields and gold at once; gold demand can also move the dollar</td><td>Same-month regression; no instrument separates cause from co-movement</td><td><span class="v no">Association only</span></td></tr>
+    <tr><td>Monthly averages are good enough</td><td>Averaging smooths turning points, adds about 0.25 of artificial persistence and cuts variance by about a third</td><td>Raw month-to-month persistence was 0.13 before 2022 and 0.37 after; averaging alone gives about 0.25, so post-2022 momentum is partly real. Spot ranges are scaled by √1.5</td><td><span class="v">Holds with care</span></td></tr>
+    <tr><td>Seven US-centric drivers are enough</td><td>Central-bank buying, Chinese and Indian demand and geopolitical risk are not in the data; the DXY is 58% euro, while most physical demand is in Asia</td><td>Half of monthly variation stays unexplained; the WGC's model also leaves central-bank buying out</td><td><span class="v no">Incomplete</span></td></tr>
+    <tr><td>The post-2022 weights are precise</td><td>Only 57 months</td><td>Real-yield weight has t = −1.7; dollar and breakeven are strong (|t| above 4)</td><td><span class="v">Dollar firm, rates loose</span></td></tr>
+    <tr><td>The "premium" over the real-yield line is meaningful</td><td>Both series trend; level regressions can look better than they are</td><td>R² 78% on 2006–2021 levels; used only to describe the gap, never to predict it</td><td><span class="v">Descriptive only</span></td></tr>
+    <tr><td>Wars have a typical gold pattern</td><td>Six wars, each with different Fed policy at the time</td><td>Small multiples; no statistics claimed</td><td><span class="v">Anecdote</span></td></tr>
+    <tr><td>The model can guide timing</td><td>In-sample fit flatters every model</td><td>Expanding-window tests from 2011: one-month R² of about 5% at best and mostly below zero; direction hit rates no better than assuming a rise; the gap versus drivers has t ≈ 1.5 for the next 1 to 3 months</td><td><span class="v no">Rejected</span></td></tr>
+    <tr><td>Volatility ranges are calibrated</td><td>Gold has fat tails; normal bands are too narrow</td><td>Raw ±1σ and ±1.96σ bands covered 63% and 91% since 2008, so multipliers were widened to hit 68% and 95%</td><td><span class="v ok">Corrected</span></td></tr>
+    <tr><td>The data are accurate</td><td>Dollar index rebuilt from Fed rates; latest S&amp;P month provisional; Q3 2026 gold average checked</td><td>Rebuilt Jul to Sep 2026 gold average $4,268 vs WGC $4,262; JavaScript and Python estimates agree to three decimals</td><td><span class="v ok">Checked</span></td></tr>
+   </tbody></table></div>
+  <p class="note" style="margin-top:10px">What would change the picture: a sustained Fed cutting cycle with a weaker dollar (the WGC bull case), or central-bank buying falling back towards its pre-2022 pace, which would remove the floor that held gold above its real-yield line.</p>
+ </div>
+</section>
+
+<style>
+.src li{margin:4px 0;font-size:15px}
+.src a{color:var(--real)}
+</style>
+<section class="band" id="method" style="padding-top:0">
+ <div class="wrap panel">
+  <h2 style="font-size:24px">Method and sources</h2>
+  <details open><summary style="cursor:pointer;font-weight:600;margin-top:10px">How the model works</summary>
+   <p>Ordinary least squares on monthly data, January 2006 to November 2026. The dependent variable is gold's monthly log return (%). Drivers: change in the 10-year TIPS real yield (percentage points), change in the 10-year breakeven inflation rate (pp), log returns of the US dollar index, the S&amp;P 500 and Brent crude, the log change in the VIX, and last month's gold return. Standard errors are Newey-West with three lags. The dollar index is rebuilt from Federal Reserve H.10 exchange rates with the ICE DXY weights. Every number on this page is recomputed in your browser from the embedded data, so the custom period buttons re-run the whole model.</p>
+   <p>Caveats: gold, oil and stock prices are monthly averages, which smooths turning points and adds some month-to-month persistence. The attribution is in-sample and contemporaneous: it explains, it does not forecast. Geopolitical risk and central-bank flows are not measured directly, so they sit in the unexplained part, as they do in the World Gold Council's model.</p>
+  </details>
+  <ul class="src">
+   <li>Gold: World Bank Commodity Price Data (Pink Sheet), via <a href="https://github.com/datasets/gold-prices">datasets/gold-prices</a></li>
+   <li>S&amp;P 500: Robert Shiller's data, via <a href="https://github.com/datasets/s-and-p-500">datasets/s-and-p-500</a> (latest month provisional)</li>
+   <li>Brent: US EIA, via <a href="https://github.com/datasets/oil-prices">datasets/oil-prices</a>; exchange rates: Federal Reserve H.10, via <a href="https://github.com/datasets/exchange-rates">datasets/exchange-rates</a>; CPI via <a href="https://github.com/datasets/cpi-us">datasets/cpi-us</a></li>
+   <li>Real yield, breakeven, VIX: FRED series <a href="https://fred.stlouisfed.org/series/DFII10">DFII10</a>, <a href="https://fred.stlouisfed.org/series/T10YIE">T10YIE</a>, <a href="https://fred.stlouisfed.org/series/VIXCLS">VIXCLS</a></li>
+   <li>World Gold Council: <a href="https://www.gold.org/goldhub/tools/gold-return-attribution-model">Gold Return Attribution Model</a>, <a href="https://www.gold.org/goldhub/research/gold-outlook-2027">Gold Outlook 2027</a>, <a href="https://gold.org/goldhub/research/gold-demand-trends/gold-demand-trends-full-year-2025/central-banks">Gold Demand Trends 2025</a></li>
+   <li>RBC Wealth Management, <a href="https://www.rbcwealthmanagement.com/en-us/insights/golds-regime-change">Gold's regime change?</a> (2025); Janus Henderson, <a href="https://www.janushenderson.com/en-ie/investor/article/chart-to-watch-whats-behind-the-divergence-between-gold-and-real-treasury-yields/">gold and real yields</a> (2026)</li>
+   <li>WisdomTree, <a href="https://www.wisdomtree.com/us/insights/blog/gold-and-equities-why-they-are-moving-together-and-why-it-isn-t-unprecedented">gold and equities</a> (2026); Erb and Harvey, <a href="https://www.nber.org/papers/w18706">The Golden Dilemma</a> (2013)</li>
+   <li>2026 events: Morningstar, Euronews, US Institute of Peace (Versailles memorandum), Reuters and Nation Thailand oil reports, Kalshi market notes (Fed decision of 9 December 2026)</li>
+  </ul>
+  <p class="note">Data through <span id="dThru2"></span>. Analysis written in December 2026 by Khawar Naeem; code, data and the monthly update script are on <a href="https://github.com/khawar89/gold-price-drivers" style="color:var(--real)">GitHub</a>. Educational analysis, not investment advice.</p>
+ </div>
+</section>
+
+<div class="tip" id="tip"></div>
+
+<script type="application/json" id="d-main">{"start":"2006-01","cols":["gold","spx","dxy","brent","real10","be10","vix","cpi"],"rows":[[550.0,1278.73,89.082,62.99,2.01,2.41,12.0,198.3],[555.0,1276.65,90.338,60.21,2.05,2.52,12.5,198.7],[557.0,1293.74,89.974,62.06,2.2,2.53,11.7,199.8],[611.0,1302.17,88.521,70.26,2.41,2.58,11.9,201.5],[675.0,1290.01,84.888,69.78,2.45,2.66,14.5,202.5],[596.0,1253.17,85.782,68.56,2.53,2.58,16.9,202.9],[634.0,1260.24,85.927,73.67,2.51,2.58,15.3,203.5],[633.0,1287.15,85.041,73.23,2.29,2.59,13.4,203.9],[598.0,1317.74,85.629,61.96,2.32,2.4,12.2,202.9],[586.0,1363.38,86.369,57.81,2.41,2.32,11.3,201.8],[628.0,1388.64,84.853,58.76,2.29,2.3,10.8,201.5],[630.0,1416.42,83.357,62.47,2.25,2.31,11.0,201.8],[631.0,1424.16,84.768,53.68,2.44,2.32,11.0,202.416],[665.0,1444.8,84.42,57.56,2.36,2.36,11.2,203.499],[655.0,1406.95,83.484,62.05,2.18,2.39,15.2,205.352],[679.0,1463.64,82.167,67.49,2.26,2.44,12.9,206.686],[667.0,1511.14,82.085,67.21,2.37,2.37,13.3,207.949],[656.0,1514.19,82.477,71.05,2.69,2.41,15.0,208.352],[665.0,1520.71,80.771,76.93,2.64,2.37,17.3,208.299],[665.0,1454.62,80.918,70.76,2.44,2.24,25.0,207.917],[713.0,1497.12,79.423,77.17,2.26,2.26,22.2,208.49],[755.0,1539.66,77.831,82.34,2.2,2.33,19.1,208.936],[806.0,1463.39,75.664,92.41,1.77,2.38,25.6,210.177],[803.0,1479.22,76.766,90.93,1.79,2.31,21.7,210.036],[890.0,1378.76,75.948,92.18,1.47,2.28,25.8,211.08],[922.0,1354.87,75.674,94.99,1.41,2.33,25.5,211.693],[968.0,1316.94,72.445,103.64,1.09,2.42,27.1,213.528],[910.0,1370.47,72.114,109.07,1.36,2.31,21.6,214.823],[889.0,1403.22,72.882,122.8,1.46,2.42,18.3,216.632],[889.0,1341.25,73.209,132.32,1.63,2.47,22.1,218.815],[940.0,1257.33,72.522,132.72,1.57,2.44,24.3,219.964],[839.0,1281.47,76.012,113.24,1.68,2.21,20.7,219.086],[830.0,1216.95,78.343,97.23,1.85,1.84,30.2,218.783],[807.0,968.8,83.155,71.58,2.75,1.06,61.2,216.573],[761.0,883.04,86.3,52.45,2.89,0.64,62.7,212.425],[816.0,877.56,83.061,39.95,2.17,0.25,52.4,210.228],[859.0,865.58,84.097,43.44,1.91,0.61,44.7,211.143],[943.0,805.23,86.58,43.32,1.75,1.12,45.6,212.193],[924.0,757.13,86.508,46.54,1.71,1.11,44.8,212.709],[890.0,848.15,85.266,50.18,1.57,1.36,38.1,213.24],[929.0,902.41,82.158,57.3,1.72,1.58,32.0,213.856],[946.0,926.12,80.096,68.61,1.86,1.86,29.1,215.693],[934.0,935.82,79.511,64.44,1.82,1.74,26.2,215.351],[949.0,1009.73,78.435,72.51,1.77,1.81,25.3,215.834],[997.0,1044.55,76.99,67.65,1.64,1.76,24.9,215.969],[1043.0,1067.66,75.969,72.77,1.48,1.9,24.3,216.177],[1127.0,1088.07,75.373,76.66,1.28,2.13,23.8,216.33],[1135.0,1110.38,76.738,74.46,1.36,2.23,21.2,215.949],[1118.0,1123.58,77.832,76.17,1.37,2.36,20.6,216.687],[1095.0,1089.16,80.191,73.75,1.42,2.27,22.5,216.741],[1113.0,1152.05,80.677,78.83,1.51,2.22,17.8,217.631],[1149.0,1197.32,81.255,84.82,1.5,2.35,17.4,218.009],[1205.0,1125.06,85.33,75.95,1.31,2.11,31.9,218.178],[1233.0,1083.36,86.492,74.76,1.26,1.95,29.9,217.965],[1193.0,1079.8,83.05,75.58,1.24,1.77,25.6,218.011],[1216.0,1087.28,82.101,77.04,1.02,1.68,24.8,218.312],[1271.0,1122.08,81.003,77.84,0.91,1.74,22.5,218.439],[1342.0,1171.58,77.426,82.67,0.53,2.02,20.4,218.711],[1370.0,1198.89,78.357,85.28,0.67,2.1,20.1,218.803],[1391.0,1241.53,80.089,91.45,1.04,2.25,17.6,219.179],[1360.0,1282.62,79.133,96.52,1.06,2.33,17.3,220.223],[1375.0,1321.12,77.788,103.72,1.24,2.34,17.4,221.309],[1423.0,1304.49,76.274,114.64,0.96,2.45,20.7,223.467],[1481.0,1331.51,74.726,123.26,0.86,2.59,16.2,224.906],[1513.0,1338.31,74.898,114.99,0.78,2.39,16.9,225.964],[1529.0,1287.29,74.659,113.83,0.76,2.25,19.2,225.722],[1573.0,1325.19,74.747,116.97,0.62,2.38,19.2,225.922],[1759.0,1185.31,74.219,110.22,0.14,2.17,35.0,226.545],[1772.0,1173.88,76.921,112.83,0.08,1.9,36.5,226.889],[1666.0,1207.22,77.127,109.55,0.19,1.97,32.8,226.421],[1739.0,1226.42,77.923,110.77,0.0,2.01,31.9,226.23],[1640.0,1243.32,79.583,107.87,-0.03,2.01,25.1,225.672],[1654.0,1300.58,80.302,110.69,-0.11,2.07,20.2,226.665],[1745.0,1352.49,78.903,119.33,-0.25,2.22,18.4,227.663],[1676.0,1389.24,79.546,125.45,-0.14,2.31,16.2,229.392],[1649.0,1386.43,79.445,119.75,-0.21,2.27,17.8,230.085],[1589.0,1341.27,80.879,110.34,-0.34,2.14,21.0,229.815],[1599.0,1323.48,82.254,95.16,-0.5,2.12,21.1,229.478],[1594.0,1359.78,83.087,102.62,-0.6,2.13,17.6,229.104],[1630.0,1403.45,82.145,113.36,-0.59,2.26,15.7,230.379],[1745.0,1443.42,79.816,112.86,-0.71,2.44,15.3,231.407],[1747.0,1437.82,79.718,111.71,-0.75,2.49,16.3,231.317],[1722.0,1394.51,80.675,109.06,-0.77,2.43,16.7,230.221],[1685.0,1422.29,79.769,109.49,-0.76,2.48,17.3,229.601],[1672.0,1480.4,79.859,112.96,-0.61,2.52,13.5,230.28],[1628.0,1512.31,80.542,116.05,-0.57,2.55,14.1,232.166],[1593.0,1550.83,82.634,108.47,-0.59,2.54,13.0,232.773],[1488.0,1570.7,82.523,102.25,-0.65,2.41,14.0,232.531],[1414.0,1639.84,83.166,102.56,-0.36,2.28,13.5,232.945],[1343.0,1618.77,81.855,102.92,0.25,2.05,17.3,233.504],[1286.0,1668.68,82.848,107.93,0.46,2.12,14.0,233.596],[1352.0,1670.09,81.521,111.28,0.55,2.18,14.2,233.877],[1349.0,1687.17,81.187,111.6,0.66,2.15,14.7,234.149],[1317.0,1720.03,79.836,109.08,0.43,2.19,15.4,233.546],[1276.0,1783.54,80.828,107.79,0.55,2.17,12.9,233.069],[1222.0,1807.78,80.303,110.76,0.74,2.16,14.2,233.049],[1244.0,1822.36,80.803,108.12,0.63,2.23,14.2,233.916],[1300.0,1817.04,80.465,108.9,0.55,2.16,15.5,234.781],[1336.0,1863.52,79.853,107.48,0.56,2.17,14.8,236.293],[1298.0,1864.26,79.856,107.76,0.54,2.16,14.2,237.072],[1289.0,1889.77,79.936,109.54,0.37,2.19,12.5,237.9],[1279.0,1947.09,80.454,111.8,0.37,2.23,11.5,238.343],[1311.0,1973.1,80.55,106.77,0.28,2.26,12.3,238.25],[1295.0,1961.53,81.854,101.61,0.22,2.2,13.5,237.852],[1237.0,1993.23,84.407,97.09,0.46,2.07,13.5,238.031],[1222.0,1937.27,85.661,87.43,0.38,1.92,18.1,237.433],[1175.0,2044.57,87.739,79.44,0.45,1.88,13.4,236.151],[1201.0,2054.27,89.013,62.34,0.51,1.7,16.3,234.812],[1251.0,2028.18,92.924,47.76,0.27,1.61,19.1,233.707],[1227.0,2082.2,94.435,58.1,0.26,1.72,15.9,234.722],[1179.0,2079.99,97.876,55.89,0.28,1.76,14.8,236.119],[1199.0,2094.86,97.52,59.52,0.08,1.86,13.5,236.599],[1199.0,2111.94,95.195,64.08,0.33,1.87,13.3,237.805],[1182.0,2099.29,95.229,61.48,0.5,1.87,14.3,238.638],[1128.0,2094.14,96.892,56.56,0.5,1.82,14.4,238.654],[1118.0,2039.87,96.4,46.52,0.56,1.61,19.4,238.316],[1125.0,1944.41,95.818,47.62,0.65,1.52,24.4,237.945],[1159.0,2024.81,95.645,48.43,0.57,1.5,16.8,237.838],[1086.0,2080.62,99.055,44.27,0.69,1.57,16.2,237.336],[1076.0,2054.08,98.406,38.01,0.73,1.52,18.0,236.525],[1098.0,1918.6,99.06,30.7,0.67,1.42,23.7,236.916],[1200.0,1904.42,97.163,32.18,0.47,1.31,22.5,237.111],[1245.0,2021.95,96.306,38.21,0.34,1.55,15.9,238.132],[1242.0,2075.54,94.38,41.58,0.19,1.61,14.3,239.261],[1261.0,2065.55,94.483,46.74,0.21,1.59,14.9,240.229],[1276.0,2083.89,94.687,48.25,0.17,1.47,17.8,241.018],[1337.0,2148.9,96.587,44.95,0.04,1.47,13.2,240.628],[1340.0,2170.95,95.356,45.84,0.09,1.47,12.4,240.849],[1327.0,2157.69,95.446,46.57,0.12,1.51,14.2,241.428],[1267.0,2143.02,97.751,49.52,0.1,1.67,14.6,241.729],[1238.0,2164.99,99.684,44.73,0.32,1.82,15.2,241.353],[1157.0,2246.63,101.957,53.31,0.56,1.94,12.5,241.432],[1192.0,2275.12,101.165,54.58,0.42,2.01,11.6,242.839],[1234.0,2329.91,100.628,54.87,0.4,2.02,11.5,243.603],[1231.0,2366.82,100.75,51.59,0.49,2.0,11.9,243.801],[1267.0,2359.31,100.055,52.31,0.39,1.91,13.1,244.524],[1246.0,2395.35,98.262,50.33,0.47,1.84,10.9,244.733],[1260.0,2433.99,96.961,46.37,0.46,1.73,10.5,244.955],[1237.0,2454.1,94.926,48.48,0.55,1.77,10.3,244.786],[1283.0,2456.22,93.202,51.7,0.43,1.78,12.0,245.519],[1314.0,2492.84,92.265,56.15,0.37,1.83,10.4,246.819],[1280.0,2557.0,93.711,57.51,0.5,1.86,10.1,246.663],[1282.0,2593.61,93.989,62.71,0.5,1.86,10.5,246.669],[1264.0,2664.34,93.402,64.37,0.5,1.9,10.3,246.524],[1331.0,2789.8,90.762,69.08,0.54,2.04,11.1,247.867],[1331.0,2705.16,89.746,65.32,0.76,2.1,22.5,248.991],[1325.0,2702.77,89.891,66.02,0.75,2.09,19.0,249.554],[1335.0,2653.63,90.306,72.11,0.74,2.13,18.3,250.546],[1303.0,2701.49,93.299,76.98,0.84,2.14,14.1,251.588],[1282.0,2754.35,94.316,74.41,0.79,2.12,13.7,251.989],[1238.0,2793.64,94.605,74.25,0.77,2.11,13.2,252.006],[1202.0,2857.82,95.464,72.53,0.79,2.1,12.6,252.146],[1198.0,2901.5,94.729,78.89,0.88,2.12,12.9,252.439],[1215.0,2785.46,95.814,81.03,1.04,2.11,19.4,252.885],[1221.0,2723.23,96.759,64.75,1.11,2.0,19.4,252.038],[1250.0,2567.31,96.859,57.36,1.02,1.82,25.0,251.233],[1292.0,2607.39,95.966,59.41,0.92,1.79,19.6,251.712],[1320.0,2754.86,96.469,63.96,0.8,1.88,15.2,252.776],[1301.0,2803.98,96.809,66.14,0.66,1.91,14.5,254.202],[1286.0,2903.8,97.344,71.23,0.6,1.94,13.0,255.548],[1284.0,2854.71,97.71,71.32,0.57,1.83,16.7,256.092],[1359.0,2890.17,96.83,64.22,0.37,1.7,15.8,256.143],[1413.0,2996.114,97.356,63.92,0.31,1.75,13.3,256.571],[1500.0,2897.498,97.973,59.04,0.04,1.59,19.0,256.558],[1511.0,2982.156,98.592,62.83,0.11,1.59,15.6,256.759],[1495.0,2977.68,98.151,59.71,0.15,1.56,15.5,257.346],[1471.0,3104.905,98.047,63.21,0.17,1.64,12.5,257.208],[1479.0,3176.75,97.385,67.31,0.14,1.72,13.8,256.974],[1561.0,3278.203,97.45,63.65,0.04,1.72,13.9,257.971],[1597.0,3277.314,98.844,55.66,-0.11,1.62,19.6,258.678],[1592.0,2652.394,98.844,32.01,-0.12,0.99,57.7,258.115],[1683.0,2761.975,99.89,18.38,-0.45,1.1,41.5,256.389],[1716.0,2919.615,99.566,29.38,-0.44,1.12,30.9,256.394],[1732.0,3104.661,97.089,40.27,-0.54,1.27,31.1,257.797],[1847.0,3207.619,95.465,43.24,-0.83,1.46,26.8,259.101],[1969.0,3391.71,93.011,44.74,-1.01,1.66,22.9,259.918],[1922.0,3365.517,93.419,40.91,-0.98,1.66,27.7,260.28],[1900.0,3418.701,93.401,40.19,-0.92,1.7,29.4,260.388],[1866.0,3548.993,92.677,42.69,-0.84,1.71,25.0,260.229],[1858.0,3695.31,90.519,49.99,-0.98,1.92,22.4,260.474],[1867.0,3793.748,90.219,54.77,-1.0,2.08,24.9,261.582],[1808.0,3883.432,90.638,62.28,-0.92,2.18,23.1,263.014],[1718.0,3910.508,91.987,65.41,-0.66,2.28,21.8,264.877],[1760.0,4141.176,91.666,64.81,-0.71,2.35,17.4,267.054],[1850.0,4167.85,90.314,68.53,-0.85,2.47,19.8,269.195],[1835.0,4238.49,90.998,73.16,-0.82,2.34,17.0,271.696],[1808.0,4363.713,92.537,75.17,-1.01,2.33,17.6,273.003],[1785.0,4454.206,92.804,70.75,-1.07,2.35,17.5,273.567],[1775.0,4445.543,92.966,74.49,-0.97,2.34,19.8,274.31],[1777.0,4460.707,93.937,83.54,-0.95,2.54,17.9,276.589],[1822.0,4667.387,95.252,81.05,-1.06,2.62,18.5,277.948],[1790.0,4674.773,96.218,74.17,-0.99,2.46,21.4,278.802],[1816.0,4573.815,95.934,86.51,-0.69,2.45,23.2,281.148],[1856.0,4435.981,95.975,97.13,-0.52,2.46,25.8,283.716],[1948.0,4391.265,98.433,117.25,-0.72,2.85,27.0,287.504],[1937.0,4391.296,100.681,104.58,-0.14,2.88,24.4,289.109],[1849.0,4040.36,103.185,113.34,0.21,2.69,29.3,292.296],[1837.0,3898.947,103.813,122.71,0.53,2.62,28.2,296.311],[1733.0,3911.729,107.04,111.93,0.53,2.36,25.0,296.276],[1765.0,4158.563,107.06,100.45,0.39,2.51,22.2,296.171],[1681.0,3850.52,110.698,89.76,1.14,2.38,27.3,296.808],[1664.0,3726.051,111.81,93.33,1.59,2.39,30.0,298.012],[1725.0,3917.489,108.283,91.42,1.52,2.37,23.3,297.711],[1798.0,3912.381,104.478,80.92,1.36,2.26,21.8,296.797],[1898.0,3960.657,102.771,82.5,1.29,2.24,20.2,299.17],[1855.0,4079.685,103.667,82.59,1.41,2.33,20.1,300.84],[1913.0,3968.559,103.797,78.43,1.36,2.3,21.6,301.836],[2000.0,4121.467,101.798,84.64,1.19,2.27,17.8,303.363],[1992.0,4146.173,102.709,75.47,1.36,2.21,17.6,304.127],[1943.0,4345.373,103.126,74.84,1.55,2.2,14.0,305.109],[1951.0,4508.076,101.333,80.11,1.6,2.3,13.9,305.691],[1919.0,4457.359,103.069,86.15,1.83,2.34,15.9,307.026],[1916.0,4409.095,105.237,93.72,2.04,2.34,15.2,307.789],[1916.0,4269.401,106.353,90.6,2.41,2.39,18.9,307.671],[1984.0,4460.063,104.448,82.94,2.2,2.3,14.0,307.051],[2026.0,4685.052,102.711,77.63,1.84,2.18,12.7,306.746],[2034.0,4815.614,102.965,80.12,1.79,2.27,13.4,308.417],[2023.0,5011.962,104.093,83.48,1.93,2.28,14.0,310.326],[2158.0,5170.572,103.677,85.41,1.9,2.31,13.8,312.332],[2331.0,5112.493,105.417,89.94,2.15,2.39,16.1,313.548],[2351.0,5235.225,104.962,81.75,2.15,2.33,13.1,314.069],[2326.0,5415.141,105.18,82.25,2.05,2.26,12.7,314.175],[2398.0,5538.005,104.59,85.15,1.97,2.27,14.4,314.54],[2470.0,5478.215,102.244,80.36,1.76,2.11,19.3,314.796],[2571.0,5621.26,101.047,74.02,1.62,2.11,17.7,315.301],[2690.0,5792.32,103.297,75.63,1.81,2.29,20.0,315.664],[2651.0,5929.916,105.889,74.35,2.03,2.32,16.0,315.493],[2648.0,6010.909,107.121,73.86,2.09,2.3,15.9,315.605],[2710.0,5979.516,108.583,79.27,2.23,2.4,16.8,317.671],[2895.0,6038.69,107.368,75.44,2.03,2.42,17.0,319.082],[2983.0,5683.983,104.14,72.73,1.95,2.33,21.8,319.799],[3218.0,5369.496,100.596,68.13,2.04,2.24,32.0,320.795],[3309.0,5810.92,100.122,64.45,2.11,2.31,20.5,321.465],[3353.0,6029.951,98.337,71.44,2.09,2.3,18.4,322.561],[3340.0,6296.498,97.966,71.04,2.01,2.38,16.4,323.048],[3368.0,6408.95,98.23,67.87,1.88,2.38,15.8,323.976],[3668.0,6584.018,97.671,67.99,1.75,2.37,15.8,324.8],[4058.0,6735.692,98.71,64.54,1.76,2.31,18.1,324.461],[4087.0,6740.886,99.757,63.8,1.83,2.27,19.8,324.122],[4309.0,6853.025,98.565,62.54,1.9,2.24,15.6,324.054],[4753.0,6929.122,98.192,66.6,1.91,2.31,16.2,325.252],[5020.0,6893.806,97.436,70.89,1.82,2.3,19.2,326.785],[4856.0,6654.419,99.512,103.13,1.91,2.34,25.6,330.213],[4721.0,6957.008,98.76,117.29,1.94,2.38,19.8,333.02],[4587.0,7412.551,98.69,107.14,2.04,2.45,17.2,335.123],[4228.0,7450.033,100.244,85.4,2.18,2.29,17.9,333.952],[4073.0,7481.339,100.964,83.76,2.35,2.25,17.1,333.918],[4411.0,7711.323,99.455,91.08,2.4,2.29,15.2,334.98],[4319.0,7669.414,100.027,114.16,2.64,2.35,15.8,336.94],[4105.0,7726.693,102.064,123.93,2.78,2.35,16.9,337.511],[3821.0,7390.204,102.804,95.66,2.77,2.2,23.7,336.04]]}</script>
+<script type="application/json" id="d-events">[{"name":"Gulf War","sub":"Iraq invades Kuwait, Aug 1990","base":"1990-07","gold":[103.0,101.7,97.0,100.0,108.8,107.2,105.0,105.2,103.9,105.8],"oil":[96.7,95.2,87.9,100.0,158.2,203.3,209.8,192.6,164.6,137.3],"spx":[93.9,97.3,100.1,100.0,91.9,87.6,85.3,87.6,91.3,90.4]},{"name":"Iraq War","sub":"US-led invasion, Mar 2003","base":"2003-02","gold":[88.9,92.5,99.4,100.0,95.0,91.4,99.2,99.2,97.8,100.3],"oil":[74.3,86.5,95.1,100.0,93.4,76.3,78.9,84.4,86.5,91.2],"spx":[108.7,107.4,107.0,100.0,101.1,106.3,111.8,118.0,118.6,118.2]},{"name":"Russia–Ukraine","sub":"Invasion, 24 Feb 2022","base":"2022-02","gold":[98.2,96.4,97.8,100.0,105.0,104.4,99.6,99.0,93.4,95.1],"oil":[83.4,76.4,89.1,100.0,120.7,107.7,116.7,126.3,115.2,103.4],"spx":[105.2,105.4,103.1,100.0,99.0,99.0,91.1,87.9,88.2,93.7]},{"name":"Israel–Hamas","sub":"7 Oct 2023 attack","base":"2023-09","gold":[101.4,101.8,100.2,100.0,100.0,103.5,105.7,106.2,105.6,112.6],"oil":[79.9,85.5,91.9,100.0,96.7,88.5,82.8,85.5,89.1,91.1],"spx":[98.6,102.2,101.1,100.0,96.8,101.2,106.3,109.2,113.7,117.3]},{"name":"Israel–Iran","sub":"12-day war, Jun 2025","base":"2025-05","gold":[87.5,90.1,97.2,100.0,101.3,100.9,101.8,110.8,122.6,123.5],"oil":[117.1,112.8,105.7,100.0,110.8,110.2,105.3,105.5,100.1,99.0],"spx":[103.9,97.8,92.4,100.0,103.8,108.4,110.3,113.3,115.9,116.0]},{"name":"US–Iran","sub":"War from late Feb 2026","base":"2026-02","gold":[81.4,85.8,94.7,100.0,96.7,94.0,91.4,84.2,81.1,87.9],"oil":[90.0,88.2,93.9,100.0,145.5,165.5,151.1,120.5,118.2,128.5],"spx":[97.8,99.4,100.5,100.0,96.5,100.9,107.5,108.1,108.5,111.9]}]</script>
+<script type="application/json" id="d-oos">[["Real-yield level",11.5,4.7,59.1,58.1],["Valuation gap vs real yields",5.5,1.4,57.0,58.1],["Oil, this month",1.2,-2.0,57.0,58.1],["Dollar, this month",-0.5,-0.9,58.1,58.1],["Last month's gold move",-1.0,-1.2,58.1,58.1],["S&P 500, this month",-1.1,-0.6,58.1,58.1],["All seven drivers",-1.2,-6.5,56.5,58.1]]</script>
+<script type="application/json" id="d-today">{"asof":"11 December 2026","note":"Prefilled today values: gold is the LBMA morning price of 10 December 2026; real yield (10 Dec), breakeven (11 Dec), VIX (11 Dec), GVZ (11 Dec) and S&P 500 (11 Dec) are FRED closes; Brent is the FRED close of 8 Dec; the dollar index is rebuilt from Fed exchange rates of 4 Dec.","v":{"real":2.8,"be":2.09,"vix":23.25,"gvz":29.47,"oil":101.36,"spx":7066.17,"dxy":104.8,"gold":3769.6}}</script>
+<script id="core">
+const J=id=>JSON.parse(document.getElementById(id).textContent);
+const RAW=J('d-main'),EV=J('d-events'),OOS=J('d-oos'),TODAY=J('d-today');
+const S={};
+{const r0=+RAW.start.slice(0,4),m0=+RAW.start.slice(5,7)-1;S.t=RAW.rows.map((_,i)=>new Date(Date.UTC(r0,m0+i,1)));RAW.cols.forEach((c,j)=>S[c]=RAW.rows.map(r=>r[j]));}
+const N=S.t.length;
+const lg=a=>a.map(v=>v==null?null:Math.log(v));
+const dif=(a,f=1)=>a.map((v,i)=>i==0||v==null||a[i-1]==null?null:(v-a[i-1])*f);
+const R={gold:dif(lg(S.gold),100),real:dif(S.real10),be:dif(S.be10),dxy:dif(lg(S.dxy),100),spx:dif(lg(S.spx),100),oil:dif(lg(S.brent),100),vix:dif(lg(S.vix),100)};
+R.mom=R.gold.map((v,i)=>i==0?null:R.gold[i-1]);
+const DR=[
+ {k:'real',n:'Real 10-yr yield',c:'--real',u:'pp',g:'Rates'},
+ {k:'be',n:'Inflation expectations',c:'--be',u:'pp',g:'Inflation exp.'},
+ {k:'dxy',n:'US dollar index',c:'--dxy',u:'%',g:'Dollar'},
+ {k:'spx',n:'S&P 500',c:'--risk',u:'%',g:'Risk & markets'},
+ {k:'oil',n:'Brent oil',c:'--risk',u:'%',g:'Risk & markets'},
+ {k:'vix',n:'VIX volatility',c:'--risk',u:'%',g:'Risk & markets'},
+ {k:'mom',n:"Last month's gold move",c:'--mom',u:'%',g:'Momentum'}];
+const KS=DR.map(d=>d.k);
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>i==j?1:0)]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=0;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!=c){const f=M[r][c];if(f)for(let j=0;j<2*n;j++)M[r][j]-=f*M[c][j];}}return M.map(r=>r.slice(n));}
+function rows(a,b,ks=KS){const out=[];for(let i=a;i<=b;i++){if(R.gold[i]==null)continue;const x=ks.map(k=>R[k][i]);if(x.some(v=>v==null))continue;out.push({i,y:R.gold[i],x:[1,...x]});}return out;}
+function ols(D,hac=3){const k=D[0].x.length,n=D.length;const XtX=Array.from({length:k},()=>Array(k).fill(0)),Xty=Array(k).fill(0);for(const d of D){for(let a=0;a<k;a++){Xty[a]+=d.x[a]*d.y;for(let b=0;b<k;b++)XtX[a][b]+=d.x[a]*d.x[b];}}const Ai=inv(XtX),b=Ai.map(r=>r.reduce((s,v,j)=>s+v*Xty[j],0));const e=D.map(d=>d.y-d.x.reduce((s,v,j)=>s+v*b[j],0));const ym=D.reduce((s,d)=>s+d.y,0)/n;const sst=D.reduce((s,d)=>s+(d.y-ym)**2,0),ssr=e.reduce((s,v)=>s+v*v,0);const res={b,e,r2:1-ssr/sst,se2:ssr/(n-k),n,k};if(hac!=null){const Sm=Array.from({length:k},()=>Array(k).fill(0));for(let l=0;l<=hac;l++){const w=l==0?1:1-l/(hac+1);for(let t=l;t<n;t++){for(let a=0;a<k;a++)for(let c=0;c<k;c++){const v=e[t]*e[t-l]*D[t].x[a]*D[t-l].x[c];Sm[a][c]+=w*v;if(l>0)Sm[c][a]+=w*v;}}}const V=Ai.map(r=>Sm[0].map((_,j)=>r.reduce((s,v,m)=>s+v*Sm[m][j],0))).map(r=>Ai[0].map((_,j)=>r.reduce((s,v,m)=>s+v*Ai[m][j],0)));res.t=b.map((v,j)=>v/Math.sqrt(V[j][j]));}return res;}
+function lmg(a,b){const D=rows(a,b),n=KS.length,r2={};for(let m=0;m<(1<<n);m++){if(m==0){r2[0]=0;continue;}const idx=KS.map((_,j)=>j).filter(j=>m>>j&1);r2[m]=ols(D.map(d=>({y:d.y,x:[1,...idx.map(j=>d.x[j+1])]})),null).r2;}const f=x=>{let p=1;for(let i=2;i<=x;i++)p*=i;return p};const out=KS.map((_,j)=>{let s=0;for(let m=0;m<(1<<n);m++){if(m>>j&1)continue;const sz=m.toString(2).split('').filter(c=>c=='1').length;s+=f(sz)*f(n-sz-1)/f(n)*(r2[m|1<<j]-r2[m]);}return s});return out;}
+const idx=s=>{const y=+s.slice(0,4),m=+s.slice(5,7)-1;return (y-S.t[0].getUTCFullYear())*12+m-S.t[0].getUTCMonth();};
+function model(a,b){const D=rows(idx(a),idx(b)),m=ols(D);m.a=a;m.b2=b;m.sd={};const sdv=k=>{const v=D.map(d=>d.x[KS.indexOf(k)+1]);const mu=v.reduce((s,x)=>s+x,0)/v.length;return Math.sqrt(v.reduce((s,x)=>s+(x-mu)**2,0)/(v.length-1));};KS.forEach(k=>m.sd[k]=sdv(k));m.lmg=lmg(idx(a),idx(b));return m;}
+function corr(a,b){const n=a.length;const ma=a.reduce((s,v)=>s+v,0)/n,mb=b.reduce((s,v)=>s+v,0)/n;let sab=0,sa=0,sb=0;for(let i=0;i<n;i++){sab+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)**2;sb+=(b[i]-mb)**2;}return sab/Math.sqrt(sa*sb);}
+const lastI=N-1;
+const ms=i=>{const d=S.t[i];return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')};
+const END=ms(lastI),LY=S.t[lastI].getUTCFullYear();
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim()||'#888';
+const fmt=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d);
+const mon=d=>d.toLocaleDateString('en-GB',{month:'short',year:'numeric',timeZone:'UTC'});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.display='block';const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=(x+scrollX)+'px';tip.style.top=(y+scrollY)+'px';}
+const hideTip=()=>tip.style.display='none';
+function btns(el,items,cur,on){el.innerHTML=items.map(([v,l])=>`<button type="button" data-v="${esc(v)}" aria-pressed="${v==cur}">${esc(l)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;[...el.children].forEach(x=>x.setAttribute('aria-pressed',x==b));on(b.dataset.v);};}
+const ns='http://www.w3.org/2000/svg';
+function ticks(lo,hi,n=5){const st=Math.pow(10,Math.floor(Math.log10((hi-lo)/n)));const err=(hi-lo)/n/st;const s=st*(err>=7.5?10:err>=3.5?5:err>=1.5?2:1);const out=[];for(let v=Math.ceil(lo/s)*s;v<=hi+1e-9;v+=s)out.push(+v.toFixed(10));return out;}
+// generic time line chart
+function lineChart(el,o){
+ const W=el.clientWidth,H=o.h||260,m={l:o.ml||52,r:o.mr||14,t:o.mt||10,b:o.mb||26};
+ const x0=o.x0,x1=o.x1;const xs=i=>m.l+(i-x0)/(x1-x0)*(W-m.l-m.r);
+ let lo=Infinity,hi=-Infinity;o.series.forEach(s=>{for(let i=x0;i<=x1;i++){const v=s.v[i];if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v);}}});
+ if(o.zero){lo=Math.min(lo,0);hi=Math.max(hi,0);} if(o.ylo!=null)lo=o.ylo;if(o.yhi!=null)hi=o.yhi;
+ const pad=(hi-lo)*0.06||1;lo-=pad;hi+=pad;const L=o.log;const tf=v=>L?Math.log(v):v;
+ const ys=v=>m.t+(1-(tf(v)-tf(lo))/(tf(hi)-tf(lo)))*(H-m.t-m.b);
+ let s=`<svg width="${W}" height="${H}" role="img" aria-label="${esc(o.aria||'chart')}">`;
+ const yt=L?o.logTicks.filter(v=>v>=lo&&v<=hi):ticks(lo,hi,o.nt||4);
+ yt.forEach(v=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${ys(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${esc(o.yf?o.yf(v):v)}</text>`});
+ if(o.zero)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${ys(0)}" y2="${ys(0)}" stroke="var(--mute)"/>`;
+ const span=(x1-x0)/12;const step=span>14?4:span>7?2:1;
+ for(let i=x0;i<=x1;i++){const d=S.t[i];if(d.getUTCMonth()==0&&d.getUTCFullYear()%step==0){s+=`<line x1="${xs(i)}" x2="${xs(i)}" y1="${H-m.b}" y2="${H-m.b+4}" stroke="var(--mute)"/>`;if(!o.noX)s+=`<text x="${xs(i)}" y="${H-m.b+17}" text-anchor="middle" font-size="12" fill="var(--mute)">${d.getUTCFullYear()}</text>`;}}
+ const NB=(o.notes||[]).filter(n=>n.i>=x0&&n.i<=x1).map(n=>{const X=xs(n.i)+(n.dx||0),Y=ys(n.v)+(n.dy||0),w=n.t.length*6.6;return (n.a||'end')=='end'?[X-w,X,Y-12,Y+3]:[X,X+w,Y-12,Y+3];});const hit=b=>NB.some(n=>b[0]<n[1]&&b[1]>n[0]&&b[2]<n[3]&&b[3]>n[2]);
+ let vj=0;(o.events||[]).forEach(ev=>{const i=idx(ev[0]);if(i<x0||i>x1)return;s+=`<line x1="${xs(i)}" x2="${xs(i)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-dasharray="2 3" opacity=".7"/>`;if(o.evLab&&!ev[2]){const rt=xs(i)>W-110,w=ev[1].length*6,X=xs(i)+(rt?-3:3);let row=null;for(const rr of [vj%2,1-vj%2]){const y=m.t+11+13*rr,b=rt?[X-w,X,y-10,y+2]:[X,X+w,y-10,y+2];if(!hit(b)){row=y;break;}}if(row!=null)s+=`<text x="${X}" y="${row}" text-anchor="${rt?'end':'start'}" font-size="11" fill="var(--mute)" paint-order="stroke" stroke="var(--panel)" stroke-width="3">${esc(ev[1])}</text>`;vj++;}});
+ o.series.forEach(se=>{let p='',on=false;for(let i=x0;i<=x1;i++){const v=se.v[i];if(v==null){on=false;continue;}p+=(on?'L':'M')+xs(i).toFixed(1)+','+ys(v).toFixed(1);on=true;}if(se.area&&p){let f=x0,l=x1;while(se.v[f]==null)f++;while(se.v[l]==null)l--;s+=`<defs><linearGradient id="ga_${el.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gold2);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--gold2);stop-opacity:.04"/></linearGradient></defs><path d="${p}L${xs(l).toFixed(1)},${H-m.b}L${xs(f).toFixed(1)},${H-m.b}Z" fill="url(#ga_${el.id})"/>`;}s+=`<path d="${p}" fill="none" stroke="var(${se.c})" stroke-width="${se.w||2}" stroke-linejoin="round"${se.dash?' stroke-dasharray="5 4"':''}/>`;
+  if(se.label){let i=x1;while(i>x0&&se.v[i]==null)i--;s+=`<text x="${xs(i)-4}" y="${ys(se.v[i])+(se.ldy||-8)}" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">${esc(se.label)}</text>`;}});
+ (o.notes||[]).forEach(n=>{if(n.i<x0||n.i>x1)return;const X=xs(n.i),Y=ys(n.v);s+=`<circle cx="${X}" cy="${Y}" r="4.5" fill="var(--gold)" stroke="var(--panel)" stroke-width="2"/><text x="${X+(n.dx||0)}" y="${Y+(n.dy||0)}" text-anchor="${n.a||'end'}" font-size="12" font-weight="600" fill="var(--ink)" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${esc(n.t)}</text>`;});
+ s+=`<line id="xh" x1="0" x2="0" y1="${m.t}" y2="${H-m.b}" stroke="var(--ink)" opacity="0"/><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/></svg>`;
+ el.innerHTML=s;const svg=el.firstChild,xh=svg.querySelector('#xh');
+ const mv=e=>{const r=svg.getBoundingClientRect();const px=(e.touches?e.touches[0]:e).clientX-r.left;let i=Math.round(x0+(px-m.l)/(W-m.l-m.r)*(x1-x0));i=Math.max(x0,Math.min(x1,i));xh.setAttribute('x1',xs(i));xh.setAttribute('x2',xs(i));xh.setAttribute('opacity',.35);showTip(e.touches?e.touches[0]:e,`<b>${mon(S.t[i])}</b><br>`+o.series.filter(s=>!s.noTip).map(s=>`${esc(s.name)}: ${s.v[i]==null?'n/a':esc(s.f?s.f(s.v[i]):s.v[i].toFixed(2))}`).join('<br>')+(o.tipX?o.tipX(i):''));if(o.onHover)o.onHover(i);};
+ svg.addEventListener('mousemove',mv);svg.addEventListener('touchstart',mv,{passive:true});svg.addEventListener('touchmove',mv,{passive:true});svg.addEventListener('mouseleave',()=>{hideTip();xh.setAttribute('opacity',0);});
+}
+// ---------- hero
+const EVT=[['2008-09','Lehman'],['2011-08','2011 peak'],['2013-04','2013 crash'],['2020-03','Covid'],['2022-02','Russia–Ukraine'],['2022-03','Fed hikes',1],['2023-10','Israel–Hamas'],['2024-09','Fed cuts'],['2025-06','Israel–Iran'],['2026-02','US–Iran war'],['2026-04','Ceasefire',1],['2026-06','Peace memo',1],['2026-10','Saudi oil attacks',1]];
+const evAt=i=>EVT.filter(e=>idx(e[0])==i).map(e=>e[1]).join(', ');
+const LEV={real:{v:S.real10,n:'Real 10-yr yield, %',c:'--real',f:v=>v.toFixed(2)+'%'},be:{v:S.be10,n:'Inflation expectations, %',c:'--be',f:v=>v.toFixed(2)+'%'},dxy:{v:S.dxy,n:'US dollar index',c:'--dxy',f:v=>v.toFixed(1)},spx:{v:S.spx,n:'S&P 500',c:'--risk',f:v=>Math.round(v).toLocaleString()},oil:{v:S.brent,n:'Brent, USD/bbl',c:'--oil',f:v=>'$'+v.toFixed(0)},vix:{v:S.vix,n:'VIX',c:'--vix',f:v=>v.toFixed(1)}};
+let win='10',drv='real';
+function drawHero(){const x1=lastI,x0=win=='20'?0:x1-(+win)*12+1;const narrow=$('heroC').clientWidth<640;
+ lineChart($('heroC'),{x0,x1,h:narrow?230:300,series:[{v:S.gold,name:'Gold, USD/oz',c:'--gold',w:2.5,area:true,f:v=>'$'+Math.round(v).toLocaleString()}],notes:(()=>{let pi=x0;for(let i=x0;i<=x1;i++)if(S.gold[i]>S.gold[pi])pi=i;const out=[{i:lastI,v:S.gold[lastI],t:'Latest $'+Math.round(S.gold[lastI]).toLocaleString(),dx:-9,dy:18}];if(pi<lastI-2&&!narrow)out.push({i:pi,v:S.gold[pi],t:mon(S.t[pi])+' peak $'+Math.round(S.gold[pi]).toLocaleString(),dx:-9,dy:4});return out;})(),events:EVT,evLab:!narrow,yf:v=>'$'+v.toLocaleString(),nt:5,noX:true,mb:8,aria:'Gold price chart',tipX:i=>`<br>${esc(LEV[drv].n)}: ${LEV[drv].v[i]==null?'n/a':esc(LEV[drv].f(LEV[drv].v[i]))}`+(evAt(i)?`<br><i>${esc(evAt(i))}</i>`:'')});
+ const L=LEV[drv];lineChart($('stripC'),{x0,x1,h:narrow?120:140,series:[{v:L.v,name:L.n,c:L.c,f:L.f,label:L.n}],events:EVT,mt:16,nt:3,yf:v=>drv=='spx'?(v/1000)+'k':v,aria:L.n+' chart',tipX:i=>`<br>Gold: $${Math.round(S.gold[i]).toLocaleString()}`});}
+btns($('winB'),[['5','5 years'],['10','10 years'],['20','20 years']],win,v=>{win=v;drawHero();});
+btns($('drvB'),[['real','Real yield'],['dxy','Dollar'],['be','Inflation exp.'],['spx','S&P 500'],['oil','Oil'],['vix','VIX']],drv,v=>{drv=v;drawHero();});
+// figures
+{const g=S.gold[lastI];$('f1').textContent='$'+Math.round(g).toLocaleString();const w24=S.gold.slice(lastI-23,lastI+1),pk=Math.max(...w24),pki=lastI-23+w24.indexOf(pk);$('f2').textContent=fmt(100*(g/pk-1),0)+'%';$('f1l').textContent=`Gold, ${mon(S.t[lastI])} average (USD/oz)`;$('f2l').textContent=`Below the ${mon(S.t[pki])} monthly-average peak`;$('dThru').textContent=$('dThru2').textContent=mon(S.t[lastI]);
+ const c2=(a,b)=>{const D=rows(idx(a),idx(b),['spx']);return fmt(corr(D.map(d=>d.y),D.map(d=>d.x[1])),2)};$('f3').textContent=c2('2006-02','2022-02')+' → '+c2('2022-03',END);}
+// ---------- weights
+const REG={pre:['2006-03','2022-02','Before 2022 (Mar 2006 – Feb 2022)'],post:['2022-03',END,'Since March 2022'],y10:[ms(lastI-119),END,'Last 10 years'],y5:[ms(lastI-59),END,'Last 5 years']};
+const cache={};const getM=(a,b)=>cache[a+b]||(cache[a+b]=model(a,b));
+$('f4').textContent=Math.round(100*getM(...REG.post).r2)+'%';
+const yrs=[];for(let y=2006;y<=LY;y++)yrs.push(y);$('ys').innerHTML=yrs.map(y=>`<option${y==2010?' selected':''}>${y}</option>`).join('');$('ye').innerHTML=yrs.map(y=>`<option${y==LY?' selected':''}>${y}</option>`).join('');
+const strength=t=>{const a=Math.abs(t);return a>=2.6?['strong','s']:a>=2?['clear','s']:a>=1.65?['weak','']:['noise','']};
+function drawW(a,b,title){const m=getM(a,b);$('wTitle').textContent=title+` · n = ${m.n} months · R² ${(100*m.r2).toFixed(0)}%`;
+ const mx=Math.max(...m.lmg,0.05);const ord=KS.map((k,j)=>j).sort((p,q)=>m.lmg[q]-m.lmg[p]);
+ $('wBars').innerHTML=ord.map(j=>`<div class="bar"><span>${esc(DR[j].n)}</span><span><i style="width:${100*m.lmg[j]/mx/1.05}%;background:var(${DR[j].c})"></i></span><em>${(100*m.lmg[j]).toFixed(1)}%</em></div>`).join('')+`<div class="bar"><span>Not explained</span><span><i class="tr" style="width:100%"></i></span><em>${(100*(1-m.r2)).toFixed(0)}%</em></div>`;
+ $('wNote').textContent=`Drivers together explain ${(100*m.r2).toFixed(0)}% of gold's monthly variation; the rest is news, flows and sentiment the model cannot see. The grey bar is not drawn to scale.`;
+ $('sens').innerHTML='<thead><tr><th>Driver, typical monthly move</th><th>Gold</th><th>Strength</th></tr></thead><tbody>'+DR.map((d,j)=>{const mv=m.sd[d.k];const eff=m.b[j+1]*mv;const [lab,cl]=strength(m.t[j+1]);return `<tr><td>${esc(d.n)} ${d.u=='pp'?'+'+(mv*100).toFixed(0)+' bp':'+'+mv.toFixed(1)+'%'}</td><td>${fmt(eff,1)}%</td><td><span class="tag ${cl}">${lab}</span></td></tr>`}).join('')+'</tbody>';}
+let reg='post';
+btns($('regB'),[['pre','Before 2022'],['post','Since 2022'],['y10','Last 10 years'],['y5','Last 5 years']],reg,v=>{reg=v;drawW(...REG[v]);});
+$('yGo').onclick=()=>{let a=+$('ys').value,b=+$('ye').value;if(b<a)[a,b]=[b,a];if(b-a<3){$('wNote').textContent='Choose at least four years so the estimate is not dominated by a few months.';return;}[...$('regB').children].forEach(x=>x.setAttribute('aria-pressed',false));drawW(a==2006?'2006-03':a+'-01',b==LY?END:b+'-12',`${a} to ${b}`);};
+drawW(...REG.post);
+{const a=getM(...REG.pre),b=getM(...REG.post);const mx=Math.max(...a.lmg,...b.lmg)*1.08;const ord=KS.map((k,j)=>j).sort((p,q)=>b.lmg[q]-b.lmg[p]);
+ $('dumb').innerHTML=ord.map(j=>{const x0=100*a.lmg[j]/mx,x1=100*b.lmg[j]/mx;return `<div class="db"><span>${esc(DR[j].n)}</span><span class="tk"><i class="ln" style="left:${Math.min(x0,x1)}%;width:${Math.abs(x1-x0)}%"></i><b class="d0" style="left:${x0}%"></b><b class="d1" style="left:${x1}%;background:var(${DR[j].c})"></b></span><em>${(100*a.lmg[j]).toFixed(1)} → ${(100*b.lmg[j]).toFixed(1)}%</em></div>`}).join('');
+ $('dumbN').textContent=`Share of gold's monthly variation each driver explains (LMG). Real yields fell from ${(100*a.lmg[0]).toFixed(0)}% to ${(100*b.lmg[0]).toFixed(0)}%, while the dollar rose from ${(100*a.lmg[2]).toFixed(0)}% to ${(100*b.lmg[2]).toFixed(0)}% and momentum from ${(100*a.lmg[6]).toFixed(0)}% to ${(100*b.lmg[6]).toFixed(0)}%. Together the drivers explain ${(100*a.r2).toFixed(0)}% before 2022 and ${(100*b.r2).toFixed(0)}% since.`;}
+// ---------- rolling corr
+let rcd='spx',rcw=24;
+function drawRC(){const w=rcw,v=Array(N).fill(null);for(let i=w;i<=lastI;i++){const D=rows(i-w+1,i,[rcd]);if(D.length>=w-1)v[i]=corr(D.map(d=>d.y),D.map(d=>d.x[1]));}
+ const d=DR.find(x=>x.k==rcd);const col=rcd=='oil'?'--oil':rcd=='vix'?'--vix':d.c;
+ lineChart($('rcC'),{x0:w,x1:lastI,h:260,series:[{v,name:`Correlation with ${d.n}`,c:col,f:x=>fmt(x,2)}],zero:true,ylo:-1,yhi:1,events:[['2022-03','']],yf:x=>x.toFixed(1),aria:'Rolling correlation chart'});
+ const pos=v.filter(x=>x!=null&&x>0).length,all=v.filter(x=>x!=null).length;$('rcNote').textContent=`${d.n}: the ${w}-month correlation was positive in ${Math.round(100*pos/all)}% of months and is ${fmt(v[lastI],2)} now. Dashed line: March 2022.`+(rcd=='spx'?' WisdomTree finds the same with daily data: a near-zero long-run correlation (0.01) and high-correlation years that rarely carry into the next.':'');}
+btns($('rcD'),[['spx','S&P 500'],['dxy','Dollar'],['real','Real yield'],['be','Inflation exp.'],['oil','Oil'],['vix','VIX']],rcd,v=>{rcd=v;drawRC();});
+btns($('rcW'),[['12','12 months'],['24','24 months'],['36','36 months']],'24',v=>{rcw=+v;drawRC();});
+// ---------- level model
+{const cn=S.cpi[lastI];const gr=S.gold.map((g,i)=>g*cn/S.cpi[i]);const D=[];for(let i=0;i<=idx('2021-12');i++)D.push({y:Math.log(gr[i]),x:[1,S.real10[i]]});const m=ols(D,null);const fit=S.real10.map(r=>Math.exp(m.b[0]+m.b[1]*r));
+ $('lvR2').textContent=(100*m.r2).toFixed(0)+'%';$('prem').textContent=fmt(100*(gr[lastI]/fit[lastI]-1),0)+'%';
+ const drawT=()=>lineChart($('lvC'),{x0:0,x1:lastI,h:280,log:true,logTicks:[500,1000,2000,3000,5000,8000],series:[{v:gr,name:'Gold, Nov 2026 dollars',c:'--gold',w:2.5,f:x=>'$'+Math.round(x).toLocaleString(),label:'Actual'},{v:fit,name:'Implied by real yield',c:'--real',dash:true,f:x=>'$'+Math.round(x).toLocaleString(),label:'Implied by real yield',ldy:16}],events:[['2022-03','']],yf:x=>'$'+x.toLocaleString(),aria:'Gold versus real-yield implied price'});
+ const drawS=()=>{const el=$('lvC'),W=el.clientWidth,H=300,ml=56,mr=14,mt=10,mb=40;const P=[];for(let i=0;i<=lastI;i++)if(S.real10[i]!=null&&gr[i]>0)P.push({i,x:S.real10[i],y:gr[i],post:i>=idx('2022-03')});
+  const xl=Math.min(...P.map(p=>p.x))-0.2,xh=Math.max(...P.map(p=>p.x))+0.2,yl=Math.log(Math.min(...P.map(p=>p.y))*0.9),yh=Math.log(Math.max(...P.map(p=>p.y))*1.08);
+  const X=v=>ml+(v-xl)/(xh-xl)*(W-ml-mr),Y=v=>mt+(yh-Math.log(v))/(yh-yl)*(H-mt-mb);let s=`<svg width="${W}" height="${H}" role="img" aria-label="Real yield versus real gold price">`;
+  [500,1000,2000,3000,5000,8000].filter(v=>Math.log(v)>=yl&&Math.log(v)<=yh).forEach(v=>s+=`<line x1="${ml}" x2="${W-mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${ml-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">$${v.toLocaleString()}</text>`);
+  ticks(xl,xh,6).forEach(v=>s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${mt}" y2="${H-mb}" stroke="var(--rule)"/><text x="${X(v)}" y="${H-mb+16}" text-anchor="middle" font-size="12" fill="var(--mute)">${v}%</text>`);
+  s+=`<text x="${(ml+W-mr)/2}" y="${H-5}" text-anchor="middle" font-size="12" fill="var(--mute)">10-year TIPS real yield</text><line x1="${X(xl)}" y1="${Y(Math.exp(m.b[0]+m.b[1]*xl))}" x2="${X(xh)}" y2="${Y(Math.exp(m.b[0]+m.b[1]*xh))}" stroke="var(--ink)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+  P.forEach(p=>{const L=p.i==lastI;s+=`<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${L?6.5:3.6}" fill="var(${p.post?'--acc':'--real'})" fill-opacity="${L?1:.72}" stroke="var(--panel)" stroke-width="${L?2:.8}"/>`;});
+  const Lp=P[P.length-1];s+=`<text x="${X(Lp.x)-10}" y="${Y(Lp.y)+4}" text-anchor="end" font-size="12" font-weight="600" fill="var(--ink)">${mon(S.t[Lp.i])}</text>`;
+  el.innerHTML=s+'</svg>';el.firstChild.onmousemove=e=>{const rc=el.firstChild.getBoundingClientRect(),mx=e.clientX-rc.left,my=e.clientY-rc.top;let b=null,bd=1e9;P.forEach(p=>{const d=(X(p.x)-mx)**2+(Y(p.y)-my)**2;if(d<bd){bd=d;b=p;}});if(b&&bd<500)showTip(e,`<b>${mon(S.t[b.i])}</b><br>Real yield ${b.x.toFixed(2)}%<br>Gold, today's dollars: $${Math.round(b.y).toLocaleString()}`);else hideTip();};el.firstChild.onmouseleave=hideTip;};
+ let lvm='time';const draw=()=>{$('lvL').innerHTML=lvm=='time'?'':'<span style="--c:var(--real)">Before March 2022</span><span style="--c:var(--acc)">March 2022 onward</span><span style="--c:var(--ink)">2006 to 2021 fit (dashed)</span>';lvm=='time'?drawT():drawS();};
+ btns($('lvB'),[['time','Over time'],['scatter','Scatter']],lvm,v=>{lvm=v;draw();});
+ draw();new ResizeObserver(draw).observe($('lvC'));
+ const mp=getM(...REG.pre);const gap={};for(let i=1;i<=lastI;i++){const D2=rows(i,i);if(!D2.length)continue;const p=D2[0].x.reduce((s,v,j)=>s+v*mp.b[j],0);const y=S.t[i].getUTCFullYear();gap[y]=(gap[y]||0)+D2[0].y-p;}
+ const ys2=Object.keys(gap).filter(y=>y>=2016);const mx=Math.max(...ys2.map(y=>Math.abs(gap[y])));
+ $('gapBars').innerHTML=ys2.map(y=>{const v=gap[y],w=50*Math.abs(v)/mx;return `<div class="bar" style="grid-template-columns:3em minmax(0,1fr) 3.6em"><span>${y}</span><span class="cbar"><i style="left:${v<0?50-w:50}%;width:${w}%;background:var(${v>0?'--un':'--mute'})"></i></span><em>${fmt(v,0)}</em></div>`}).join('');}
+// ---------- attribution
+const GR=[['Rates','--real',['real']],['Inflation exp.','--be',['be']],['Dollar','--dxy',['dxy']],['Risk & markets','--risk',['spx','oil','vix']],['Momentum','--mom',['mom']],['Unexplained','--un',[]]];
+$('atL').innerHTML=GR.map(g=>`<span style="--c:var(${g[1]})">${esc(g[0])}</span>`).join('')+'<span style="--c:var(--ink)">Actual move (dot)</span>';
+let atm='post';
+function drawAt(){const m=getM(...REG[atm]);const a=lastI-11,b=lastI;const data=[];for(let i=a;i<=b;i++){const D=rows(i,i)[0];const c=GR.map(g=>g[2].reduce((s,k)=>s+m.b[KS.indexOf(k)+1]*D.x[KS.indexOf(k)+1],0));c[5]=D.y-c.slice(0,5).reduce((s,v)=>s+v,0);data.push({i,c,y:D.y});}
+ const el=$('atC'),W=el.clientWidth,H=300,ml=40,mr=8,mt=10,mb=28;let lo=0,hi=0;data.forEach(d=>{let p=0,n=0;d.c.forEach(v=>v>0?p+=v:n+=v);lo=Math.min(lo,n,d.y);hi=Math.max(hi,p,d.y);});lo-=1;hi+=1;
+ const ys=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);const bw=(W-ml-mr)/data.length;let s=`<svg width="${W}" height="${H}" role="img" aria-label="Monthly gold return attribution">`;
+ ticks(lo,hi,5).forEach(v=>{s+=`<line x1="${ml}" x2="${W-mr}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--rule)"/><text x="${ml-6}" y="${ys(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}%</text>`});s+=`<line x1="${ml}" x2="${W-mr}" y1="${ys(0)}" y2="${ys(0)}" stroke="var(--mute)"/>`;
+ data.forEach((d,j)=>{const x=ml+j*bw+bw*0.18,w=bw*0.64;let p=0,n=0;d.c.forEach((v,g)=>{let y0,y1;if(v>=0){y0=p;y1=p+v;p=y1;}else{y0=n;y1=n+v;n=y1;}const top=ys(Math.max(y0,y1)),h=Math.abs(ys(y0)-ys(y1));if(h>0.5)s+=`<rect x="${x}" y="${top}" width="${w}" height="${Math.max(h-1.5,0.5)}" fill="var(${GR[g][1]})"/>`;});
+  s+=`<circle cx="${x+w/2}" cy="${ys(d.y)}" r="5" fill="var(--ink)" stroke="var(--panel)" stroke-width="2"/><text x="${x+w/2}" y="${H-8}" text-anchor="middle" font-size="11" fill="var(--mute)">${S.t[d.i].toLocaleDateString('en-GB',{month:'short',timeZone:'UTC'})}${S.t[d.i].getUTCMonth()==0||j==0?' '+String(S.t[d.i].getUTCFullYear()).slice(2):''}</text><rect class="hit" data-j="${j}" x="${ml+j*bw}" y="${mt}" width="${bw}" height="${H-mt-mb}" fill="transparent"/>`;});
+ el.innerHTML=s+'</svg>';el.querySelectorAll('.hit').forEach(r=>{const f=e=>{const d=data[+r.dataset.j];showTip(e.touches?e.touches[0]:e,`<b>${mon(S.t[d.i])}</b>: gold ${fmt(d.y)}%<br>`+GR.map((g,k)=>`${esc(g[0])}: ${fmt(d.c[k])}%`).join('<br>'));};r.addEventListener('mousemove',f);r.addEventListener('touchstart',f,{passive:true});r.addEventListener('mouseleave',hideTip);});
+ const tot=GR.map((_,k)=>data.reduce((s,d)=>s+d.c[k],0)),ty=data.reduce((s,d)=>s+d.y,0);
+ $('atH').textContent=`Month by month: what moved gold from ${mon(S.t[a])} to ${mon(S.t[b])}`;$('atNote').textContent=`Over these 12 months gold moved ${fmt(ty,1)}% (log, monthly averages). With ${atm=='post'?'post-2022':'pre-2022'} weights: dollar ${fmt(tot[2],1)}, rates ${fmt(tot[0],1)}, risk & markets ${fmt(tot[3],1)}, inflation expectations ${fmt(tot[1],1)}, momentum ${fmt(tot[4],1)}, unexplained ${fmt(tot[5],1)} points. "Unexplained" includes the model's constant, which since 2022 has averaged ${fmt(getM(...REG.post).b[0],2)}% a month; in 2026 that drift vanished. The World Gold Council's own model also credits momentum, the dollar and higher rates for 2026.`;
+ $('atT').innerHTML='<thead><tr><th>Month</th>'+GR.map(g=>`<th>${esc(g[0])}</th>`).join('')+'<th>Actual</th></tr></thead><tbody>'+data.map(d=>`<tr><td>${mon(S.t[d.i])}</td>${d.c.map(v=>`<td>${fmt(v)}</td>`).join('')}<td>${fmt(d.y)}</td></tr>`).join('')+'</tbody>';}
+btns($('atB'),[['post','Post-2022 weights'],['pre','Pre-2022 weights']],atm,v=>{atm=v;drawAt();});
+// ---------- event small multiples
+function drawEv(){$('evC').innerHTML=EV.map((e,j)=>`<div class="panel"><h3>${esc(e.name)}</h3><p>${esc(e.sub)}</p><div class="chart" id="ev${j}"></div><p>Gold after 3 months: <b>${fmt(e.gold[6]-100,0)}%</b> · oil: <b>${fmt(e.oil[6]-100,0)}%</b></p></div>`).join('');
+ EV.forEach((e,j)=>{const el=$('ev'+j),W=el.clientWidth,H=150,ml=34,mr=8,mt=8,mb=20;const lo=Math.log(60),hi=Math.log(220);const xs=i=>ml+i/9*(W-ml-mr),ys=v=>mt+(hi-Math.log(v))/(hi-lo)*(H-mt-mb);
+  let s=`<svg width="${W}" height="${H}" role="img" aria-label="${esc(e.name)} gold and oil">`;[75,100,150,200].forEach(v=>s+=`<line x1="${ml}" x2="${W-mr}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--rule)"/><text x="${ml-4}" y="${ys(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`);
+  s+=`<line x1="${xs(3)}" x2="${xs(3)}" y1="${mt}" y2="${H-mb}" stroke="var(--mute)" stroke-dasharray="3 3"/>`;[0,3,6,9].forEach(i=>s+=`<text x="${xs(i)}" y="${H-5}" text-anchor="middle" font-size="11" fill="var(--mute)">${i-3>0?'+':''}${i-3}m</text>`);
+  [['oil','--oil'],['gold','--gold']].forEach(([k,c])=>{const p=e[k].map((v,i)=>v==null?'':(i==0||e[k][i-1]==null?'M':'L')+xs(i).toFixed(1)+','+ys(v).toFixed(1)).join('');s+=`<path d="${p}" fill="none" stroke="var(${c})" stroke-width="2.2"/>`;});
+  el.innerHTML=s+'</svg>';});}
+// ---------- simulator
+$('px').value=TODAY.v.gold;
+const SL=[['real','Real 10-yr yield','bp',-75,75,5,100],['be','Inflation expectations','bp',-50,50,5,100],['dxy','US dollar index','%',-6,6,0.5,1],['spx','S&P 500','%',-20,15,1,1],['oil','Brent oil','%',-40,80,5,1],['vix','VIX','%',-40,150,5,1],['mom',"Last month's gold move",'%',-10,10,0.5,1]];
+$('sliders').innerHTML=SL.map(s=>`<div class="sl"><label for="s_${s[0]}">${esc(s[1])} (${s[2]})</label><output id="o_${s[0]}"></output><input type="range" id="s_${s[0]}" min="${s[3]}" max="${s[4]}" step="${s[5]}" value="0"></div>`).join('');
+const PRE=[['m2026-03','Mar 2026: war starts'],['m2026-06','Jun 2026: peace memo'],['m2026-10','Oct 2026: Saudi attacks'],['m2026-11','Nov 2026'],['m2022-03','Mar 2022: Russia + first hike'],['m2020-03','Mar 2020: Covid crash'],['h-cut','What if: Fed cutting cycle'],['h-ai','What if: AI stock correction'],['h-oil','What if: oil shock, hawkish Fed'],['zero','Reset']];
+const HYP={'h-cut':{real:-40,be:5,dxy:-2,spx:3,oil:0,vix:-10,mom:0},'h-ai':{real:-25,be:-10,dxy:-1,spx:-15,oil:-10,vix:80,mom:0},'h-oil':{real:25,be:20,dxy:1.5,spx:-4,oil:30,vix:25,mom:0},'zero':{real:0,be:0,dxy:0,spx:0,oil:0,vix:0,mom:0}};
+let sm='post',actual=null;
+const snap=(v,s)=>Math.max(s[3],Math.min(s[4],Math.round(v/s[5])*s[5]));
+function preset(p){if(p[0]=='m'){const i=idx(p.slice(1));SL.forEach(s=>$('s_'+s[0]).value=snap(R[s[0]][i]*s[6],s));actual=R.gold[i];}else{SL.forEach(s=>$('s_'+s[0]).value=HYP[p][s[0]]);actual=null;}calc();}
+function calc(){const m=getM(...REG[sm]);let tot=0;const cs=SL.map((s,j)=>{const v=+$('s_'+s[0]).value;$('o_'+s[0]).textContent=(v>0?'+':'')+v+(s[2]=='bp'?' bp':'%');const c=m.b[j+1]*v/s[6];tot+=c;return c;});
+ if($('drift').checked)tot+=m.b[0];$('driftV').textContent=fmt(m.b[0],2)+'%';const se=Math.sqrt(m.se2);
+ const o=$('simOut');o.textContent=fmt(tot,1)+'%';o.className='big '+(tot>0.05?'up':tot<-0.05?'dn':'');$('simBand').textContent=`68% range ${fmt(tot-se,1)} to ${fmt(tot+se,1)}%; 95% range ${fmt(tot-2*se,1)} to ${fmt(tot+2*se,1)}%`;
+ const px=+$('px').value||0,np=px*Math.exp(tot/100);$('pUSD').textContent='$'+Math.round(np).toLocaleString();$('pQ24').textContent=(np*3.64/31.1035).toFixed(1);$('pQ22').textContent=(np*3.64/31.1035*22/24).toFixed(1);
+ $('actL').style.display=$('act').style.display=actual==null?'none':'';if(actual!=null)$('act').textContent=fmt(actual,1)+'%';
+ const mx=Math.max(1,...cs.map(Math.abs));$('simC').innerHTML=SL.map((s,j)=>{const v=cs[j],w=50*Math.abs(v)/mx;return `<div class="bar"><span>${esc(s[1])}</span><span class="cbar"><i style="left:${v<0?50-w:50}%;width:${w}%;background:var(${v>0?'--be':'--un'})"></i></span><em>${fmt(v,1)}</em></div>`}).join('');}
+btns($('preB'),PRE,'m2026-03',preset);
+btns($('smB'),[['post','Since 2022'],['pre','Before 2022'],['y10','Last 10 years']],sm,v=>{sm=v;calc();});
+$('sliders').addEventListener('input',()=>{actual=null;[...$('preB').children].forEach(x=>x.setAttribute('aria-pressed',false));calc();});
+$('px').addEventListener('input',calc);$('drift').addEventListener('change',calc);
+preset('m2026-03');
+// ---------- monthly check-in
+const CF=[['gold','Gold spot, USD/oz',1,'https://www.lbma.org.uk/prices-and-data/precious-metal-prices','LBMA'],['dxy','US dollar index (DXY)',0.1,'https://www.marketwatch.com/investing/index/dxy','MarketWatch'],['real','10-yr real yield, %',0.01,'https://fred.stlouisfed.org/series/DFII10','FRED DFII10'],['be','10-yr breakeven, %',0.01,'https://fred.stlouisfed.org/series/T10YIE','FRED T10YIE'],['spx','S&P 500',1,'https://fred.stlouisfed.org/series/SP500','FRED SP500'],['oil','Brent, USD/bbl',0.1,'https://fred.stlouisfed.org/series/DCOILBRENTEU','FRED Brent'],['vix','VIX',0.1,'https://fred.stlouisfed.org/series/VIXCLS','FRED VIXCLS'],['gvz','Gold volatility GVZ (optional)',0.1,'https://fred.stlouisfed.org/series/GVZCLS','FRED GVZCLS'],['mom',"Gold's move in the month before the reference, %",0.1,'','']];
+const TD0={...TODAY.v};
+const DREF={gold:S.gold[lastI],dxy:+S.dxy[lastI].toFixed(2),real:S.real10[lastI],be:S.be10[lastI],spx:Math.round(S.spx[lastI]),oil:S.brent[lastI],vix:S.vix[lastI],mom:+R.gold[lastI].toFixed(2)};
+const LK='goldExplorer.log.v1',DK='goldExplorer.draft.v1';
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};const st=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let TD={...TD0,...(ld(DK)||{})},RF={...DREF},refm='data',ciw='post',clr=0;
+$('ciT').innerHTML='<thead><tr><th>Input</th><th>Today</th><th>Reference</th><th>Where to find it</th></tr></thead><tbody>'+CF.map(f=>`<tr><td>${esc(f[1])}</td><td>${f[0]=='mom'?'':`<input type="number" inputmode="decimal" step="${f[2]}" id="t_${f[0]}" aria-label="Today ${esc(f[1])}">`}</td><td>${f[0]=='gvz'?'':`<input type="number" inputmode="decimal" step="${f[2]}" id="r_${f[0]}" aria-label="Reference ${esc(f[1])}">`}</td><td>${f[3]?`<a href="${f[3]}" target="_blank" rel="noopener">${esc(f[4])}</a>`:'<span class="note">auto from reference</span>'}</td></tr>`).join('')+'</tbody>';
+function fillCI(){CF.forEach(f=>{const t=$('t_'+f[0]),r=$('r_'+f[0]);if(t)t.value=TD[f[0]]??'';if(r)r.value=RF[f[0]]??'';});}
+function refBtns(){const log=ld(LK)||[];const it=[['data',mon(S.t[lastI])+' averages']];if(log.length)it.push(['saved','My last saved entry ('+log[log.length-1].date+')']);btns($('refB'),it,refm,v=>{refm=v;setRef();});}
+function setRef(){const log=ld(LK)||[];if(refm=='saved'&&log.length){const L=log[log.length-1],P=log[log.length-2];RF={...L,mom:P?+(100*Math.log(L.gold/P.gold)).toFixed(2):0};}else{refm='data';RF={...DREF};}fillCI();ciCalc();}
+const sd12=(()=>{const v=R.gold.slice(lastI-11,lastI+1);const mu=v.reduce((s,x)=>s+x,0)/12;return Math.sqrt(v.reduce((s,x)=>s+(x-mu)**2,0)/11)})();
+const q=v=>(v*3.64/31.1035).toFixed(0);
+function ciCalc(){CF.forEach(f=>{const t=$('t_'+f[0]),r=$('r_'+f[0]);if(t)TD[f[0]]=t.value===''?null:+t.value;if(r)RF[f[0]]=r.value===''?null:+r.value;});st(DK,TD);
+ const need=['gold','dxy','real','be','spx','oil','vix'];if(need.some(k=>!(TD[k]>0||k=='real'&&TD[k]!=null)||RF[k]==null)){$('ciG').textContent='…';$('ciGx').textContent='Enter all seven values in both columns.';return;}
+ const m=getM(...REG[ciw]);const dlt={real:TD.real-RF.real,be:TD.be-RF.be,dxy:100*Math.log(TD.dxy/RF.dxy),spx:100*Math.log(TD.spx/RF.spx),oil:100*Math.log(TD.oil/RF.oil),vix:100*Math.log(TD.vix/RF.vix),mom:RF.mom||0};
+ const g=100*Math.log(TD.gold/RF.gold);let imp=0;
+ $('ciD').innerHTML=DR.map((d,j)=>{const c=m.b[j+1]*dlt[d.k];imp+=c;const ch=d.u=='pp'?fmt(dlt[d.k]*100,0)+' bp':fmt(dlt[d.k],1)+'%';return `<span>${esc(d.n)} <span class="note">${ch}</span></span><span class="note">${c>0.05?'helps':c<-0.05?'hurts':'neutral'}</span><b class="${c>0.05?'h':c<-0.05?'x':''}">${fmt(c,1)}</b>`}).join('')+`<span><b style="text-align:left">Drivers imply</b></span><span></span><b>${fmt(imp,1)}%</b><span><b style="text-align:left">Gold actually</b></span><span></span><b>${fmt(g,1)}%</b>`;
+ const o=$('ciG');o.textContent=fmt(g,1)+'%';o.className='big '+(g>0?'up':'dn');$('ciGx').textContent=`$${Math.round(RF.gold).toLocaleString()} → $${Math.round(TD.gold).toLocaleString()}`+(refm=='data'?' (a November average against a spot price, so part of this is timing noise)':'');
+ const gap=g-imp;$('ciGap').textContent=`Gold is ${gap>=0?'ahead of':'behind'} its drivers by ${Math.abs(gap).toFixed(1)} points: news the drivers cannot see (flows, central banks, geopolitics) is ${gap>=0?'supporting':'weighing on'} it. Tested since 2011, a gap like this has not predicted the next one to three months (t ≈ 1.5), so read it as context, not a signal.`;
+ const gv=TD.gvz>0;const s1=gv?TD.gvz/Math.sqrt(12):sd12*Math.sqrt(1.5);const K=gv?[1,1.96,1,1.96]:[1.11,2.44,1.37,2.86];const c=TD.gold;
+ const band=(k,t)=>[c*Math.exp(-k*s1*Math.sqrt(t)/100),c*Math.exp(k*s1*Math.sqrt(t)/100)];
+ const B=[['1 month, likely (68%)',band(K[0],1)],['1 month, wide (95%)',band(K[1],1)],['3 months, likely (68%)',band(K[2],3)],['3 months, wide (95%)',band(K[3],3)]];
+ $('ciR').innerHTML=B.map(([l,[a,b]])=>`<div><span>${l}</span><b>$${Math.round(a).toLocaleString()} – ${Math.round(b).toLocaleString()}</b><span>${q(a)} – ${q(b)} QAR/g (24K)</span></div>`).join('');
+ const up=m.b[3]*m.sd.dxy+m.b[1]*m.sd.real;$('ciCond').textContent=`Conditional view: if next month the dollar rises ${m.sd.dxy.toFixed(1)}% and real yields ${(100*m.sd.real).toFixed(0)} bp (a typical month), the model implies gold ${fmt(up,1)}% (about $${Math.round(c*Math.exp(up/100)).toLocaleString()}); if both fall as much, ${fmt(-up,1)}% (about $${Math.round(c*Math.exp(-up/100)).toLocaleString()}). Volatility basis: ${gv?'GVZ '+TD.gvz+' → '+s1.toFixed(1)+'% a month':'12-month realised, '+s1.toFixed(1)+'% a month'}.`;
+ drawFan(s1,K);}
+function drawFan(s1,K){const el=$('fanC'),W=el.clientWidth,H=230,ml=52,mr=70,mt=12,mb=24;const h0=lastI-23,c=TD.gold,T0=24.5,T1=T0+3;
+ const kk=(t,a,b)=>t<=1?a:a+(b-a)*(t-1)/2;const pts=[];for(let t=0;t<=3.001;t+=0.25)pts.push([T0+t,c*Math.exp(-kk(t,K[1],K[3])*s1*Math.sqrt(t)/100),c*Math.exp(-kk(t,K[0],K[2])*s1*Math.sqrt(t)/100),c*Math.exp(kk(t,K[0],K[2])*s1*Math.sqrt(t)/100),c*Math.exp(kk(t,K[1],K[3])*s1*Math.sqrt(t)/100)]);
+ const hv=S.gold.slice(h0,lastI+1);let lo=Math.min(...hv,...pts.map(p=>p[1])),hi=Math.max(...hv,...pts.map(p=>p[4]));const pd=(hi-lo)*.05;lo-=pd;hi+=pd;
+ const PW=(W-ml-mr),xs=x=>ml+(x<=T0?x/T0*PW*0.62:PW*0.62+(x-T0)/3*PW*0.38),ys=v=>mt+(hi-v)/(hi-lo)*(H-mt-mb);let s=`<svg width="${W}" height="${H}" role="img" aria-label="Gold history and projection range">`;
+ ticks(lo,hi,4).forEach(v=>s+=`<line x1="${ml}" x2="${W-mr}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--rule)"/><text x="${ml-6}" y="${ys(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">$${v.toLocaleString()}</text>`);
+ const poly=(a,b)=>pts.map(p=>xs(p[0]).toFixed(1)+','+ys(p[a]).toFixed(1)).join(' ')+' '+pts.slice().reverse().map(p=>xs(p[0]).toFixed(1)+','+ys(p[b]).toFixed(1)).join(' ');
+ s+=`<polygon points="${poly(1,4)}" fill="var(--gold)" opacity=".16"/><polygon points="${poly(2,3)}" fill="var(--gold)" opacity=".32"/>`;
+ s+=`<path d="${hv.map((v,i)=>(i?'L':'M')+xs(i).toFixed(1)+','+ys(v).toFixed(1)).join('')}" fill="none" stroke="var(--gold)" stroke-width="2.5"/><line x1="${xs(T0)}" x2="${xs(T1)}" y1="${ys(c)}" y2="${ys(c)}" stroke="var(--gold)" stroke-dasharray="4 4"/><circle cx="${xs(T0)}" cy="${ys(c)}" r="5" fill="var(--acc)" stroke="var(--panel)" stroke-width="2"/>`;
+ [0,8,16].forEach(i=>s+=`<text x="${xs(i)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${S.t[h0+i].toLocaleDateString('en-GB',{month:'short',year:'2-digit',timeZone:'UTC'})}</text>`);
+ s+=`<text x="${xs(T0)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--ink)">Today</text><text x="${xs(T0+1)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">+1m</text><text x="${xs(T1)}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">+3m</text><line x1="${xs(T0+1)}" x2="${xs(T0+1)}" y1="${mt}" y2="${H-mb}" stroke="var(--rule)"/>`;
+ const e=pts[pts.length-1];[[4,'95%'],[3,'68%'],[2,'68%'],[1,'95%']].forEach(([k,l])=>s+=`<text x="${xs(T1)+6}" y="${ys(e[k])+4}" font-size="12" fill="var(--ink)">$${Math.round(e[k]).toLocaleString()}</text>`);
+ el.innerHTML=s+'</svg>';
+ el.firstChild.onmousemove=ev=>{const r=el.firstChild.getBoundingClientRect();const px=ev.clientX-r.left-ml;const x=px<=PW*0.62?px/(PW*0.62)*T0:T0+(px-PW*0.62)/(PW*0.38)*3;if(x<23.5){const i=Math.max(0,Math.min(23,Math.round(x)));showTip(ev,`<b>${mon(S.t[h0+i])}</b><br>Gold average: $${Math.round(hv[i]).toLocaleString()}`);}else{const t=Math.max(0,Math.min(3,x-T0));const p=pts[Math.round(t*4)];showTip(ev,`<b>Today + ${(Math.round(t*4)/4).toFixed(2)} months</b><br>68%: $${Math.round(p[2]).toLocaleString()} – ${Math.round(p[3]).toLocaleString()}<br>95%: $${Math.round(p[1]).toLocaleString()} – ${Math.round(p[4]).toLocaleString()}`);}};el.firstChild.onmouseleave=hideTip;}
+function drawLog(){const log=ld(LK)||[];if(!log.length){$('ciLog').innerHTML='';return;}const k=['date','gold','dxy','real','be','spx','oil','vix','gvz'];
+ $('ciLog').innerHTML='<h3 style="font-size:16px;margin-top:10px">My saved entries</h3><div class="scroll"><table class="sens stack"><thead><tr>'+['Date','Gold','DXY','Real','BE','S&P','Brent','VIX','GVZ'].map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+log.slice(-12).reverse().map(e=>'<tr>'+k.map(x=>`<td>${esc(e[x]??'')}</td>`).join('')+'</tr>').join('')+'</tbody></table></div>';}
+$('ciT').addEventListener('input',e=>{if(e.target.id.startsWith('r_')){refm='custom';[...$('refB').children].forEach(x=>x.setAttribute('aria-pressed',false));}ciCalc();});
+$('ciSave').onclick=()=>{const log=(ld(LK)||[]).filter(e=>e.date!=today());const e={date:today()};['gold','dxy','real','be','spx','oil','vix','gvz'].forEach(k=>e[k]=TD[k]);log.push(e);log.sort((a,b)=>a.date<b.date?-1:1);$('ciMsg').textContent=st(LK,log)?`Saved for ${e.date}. Next time, choose "My last saved entry" to compare against it.`:'This browser blocked saving; copy the values instead.';refBtns();drawLog();};
+$('ciCopy').onclick=async()=>{const log=ld(LK)||[];const csv='date,gold,dxy,real10,breakeven10,spx,brent,vix,gvz\n'+log.map(e=>['date','gold','dxy','real','be','spx','oil','vix','gvz'].map(k=>e[k]??'').join(',')).join('\n');try{await navigator.clipboard.writeText(csv);$('ciMsg').textContent=`Copied ${log.length} entries as CSV.`;}catch(err){$('ciMsg').textContent='Copy was blocked; select the text below.';$('ciLog').insertAdjacentHTML('afterbegin',`<textarea readonly style="width:100%;height:120px;font-size:13px">${esc(csv)}</textarea>`);}};
+$('ciClear').onclick=()=>{if(!clr){clr=1;$('ciClear').textContent='Tap again to delete all entries';setTimeout(()=>{clr=0;$('ciClear').textContent='Clear log';},4000);return;}clr=0;st(LK,[]);$('ciClear').textContent='Clear log';$('ciMsg').textContent='Log cleared.';refm='data';refBtns();setRef();drawLog();};
+btns($('ciW'),[['post','Since 2022'],['y10','Last 10 years'],['pre','Before 2022']],ciw,v=>{ciw=v;ciCalc();});
+$('ciAsof').textContent=TODAY.asof;$('ciRefM').textContent=mon(S.t[lastI]);$('ciMsg').textContent=TODAY.note+' Saved entries stay in this browser only.';
+refBtns();fillCI();ciCalc();drawLog();
+// ---------- OOS bars
+{const mx=25;$('oosB').innerHTML=OOS.map(o=>{const v=o[1],w=50*Math.min(Math.abs(v),mx)/mx;return `<div class="bar"><span>${esc(o[0])}</span><span class="cbar"><i style="left:${v<0?50-w:50}%;width:${w}%;background:var(${v>0?'--be':'--un'})"></i></span><em>${fmt(v,1)}</em></div>`}).join('');}
+{const r=R.gold.filter(v=>v!=null);$('tm1').textContent=Math.round(100*r.filter(v=>v<0).length/r.length)+'%';
+ const r12=[];for(let i=12;i<=lastI;i++)r12.push({i,v:Math.log(S.gold[i]/S.gold[i-12])});$('tm2').textContent=Math.round(100*r12.filter(x=>x.v<0).length/r12.length)+'%';
+ const w=r12.reduce((a,b)=>b.v<a.v?b:a);$('tm3').textContent=Math.round(100*(1-Math.exp(w.v)))+'%';$('tm4').textContent=mon(S.t[w.i]);
+ let pk=0,pkI=0,dd=0,ddI=0,ddP=0;for(let i=0;i<=lastI;i++){if(S.gold[i]>pk){pk=S.gold[i];pkI=i;}const d=S.gold[i]/pk-1;if(d<dd){dd=d;ddI=i;ddP=pkI;}}
+ $('tm5').textContent=Math.round(-100*dd)+'%';$('tm6').textContent=S.t[ddP].getUTCFullYear()+' to '+S.t[ddI].getUTCFullYear();$('tm7').textContent=Math.round(100*(1-S.gold[lastI]/pk))+'%';
+ const h=OOS.map(o=>o[3]);$('oosHit').textContent=`Direction hit rates ranged from ${Math.min(...h).toFixed(0)} to ${Math.max(...h).toFixed(0)}%, against ${OOS[0][4].toFixed(0)}% for simply assuming that gold goes up, because gold rose in most quarters.`;}
+// ---------- draw + resize
+const all=()=>{drawHero();drawRC();drawAt();drawEv();ciCalc();};
+all();let lw=document.body.clientWidth;const ro=new ResizeObserver(()=>{if(Math.abs(document.body.clientWidth-lw)>4){lw=document.body.clientWidth;all();}});ro.observe(document.body);
+}
+</script>
+</body>
+</html>

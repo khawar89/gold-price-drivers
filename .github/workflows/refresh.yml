@@ -1,0 +1,32 @@
+name: Refresh data
+
+on:
+  schedule:
+    - cron: "17 6 5 * *"   # 06:17 UTC on the 5th of every month, after the World Bank monthly gold update
+  workflow_dispatch: {}     # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Update data and page
+        run: python scripts/update_data.py
+      - name: Rebuild statistical report
+        run: python scripts/analysis.py
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html data reports
+          if git diff --cached --quiet; then echo "No new data."; exit 0; fi
+          git commit -m "Monthly data refresh $(date -u +%Y-%m-%d)"
+          git push
