@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>{const h=document.documentElement;window.__hostTheme=h.dataset.theme||"";try{const t=localStorage.getItem("goldExplorer.theme");if(t==="light"||t==="dark")h.dataset.theme=t;}catch(e){}}</script>
 <title>Gold price drivers explorer</title>
-<meta name="claude:search" content="An interactive explorer of what moves the world gold price, built on 20 years of monthly data for gold, the S&P 500, the US dollar, oil, real interest rates, inflation expectations and volatility. You enter this month's values to see which drivers helped or hurt gold and get a calibrated one- and three-month price range, switch regimes to read each driver's weight, replay months like the 2026 Iran war shock in a simulator, and read a learning section and a critique of the assumptions. Looks like a research poster with a navy title band, white panels and a magenta highlight; similar to the World Gold Council's return attribution model.">
+<meta name="claude:search" content="An interactive explorer of what moves the world gold price, built on 20 years of monthly data for gold, the S&P 500, the US dollar, oil, real interest rates, inflation expectations and volatility. You enter this month's values to see which drivers helped or hurt gold and get a calibrated one- and three-month price range, read each driver's weight by period, replay months like the 2026 Iran war shock in a simulator, and read a learning section and a critique of the assumptions. A black title band with a cast-gold price chart, white or black pages with an automatic, light or dark theme switch; similar to the World Gold Council's return attribution model.">
 <meta name="description" content="What moves the world gold price: a transparent, interactive model of the dollar, real yields, inflation expectations, stocks, oil and volatility from 2006, the 2022 regime shift, the 2026 Iran war, and a monthly check-in tool.">
 <meta property="og:title" content="What moves the gold price? An interactive explorer">
 <meta property="og:description" content="Twenty years of monthly data, a transparent regression, the 2022 central-bank regime shift, the 2026 Iran war, and a monthly check-in that gives a calibrated price range.">
@@ -16,26 +17,27 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--band:light-dark(#0b1f4b,#070f26);--bg:light-dark(#f3f5f9,#0b1633);--panel:light-dark(#ffffff,#12224a);--ink:light-dark(#14161a,#e8ecf5);--mute:light-dark(#596172,#9aa4b8);--rule:light-dark(#e1e5ec,#2a3d6e);--acc:light-dark(#e0115f,#ff4d8d);--gold:light-dark(#9a6b00,#e3b341);--gold2:light-dark(#d9a520,#f0c95a);
+:root{color-scheme:light dark;--band:#000;--bg:light-dark(#ffffff,#000000);--panel:light-dark(#f4f4f4,#111111);--ink:light-dark(#121212,#f2f2f2);--mute:light-dark(#5f6368,#a3a3a3);--rule:light-dark(#e2e2e2,#262626);--acc:light-dark(#e0115f,#ff4d8d);--gold:light-dark(#9a6b00,#e3b341);--gold2:light-dark(#d9a520,#f0c95a);--hl:light-dark(#8a5d00,#e8b84a);--hlbg:#d9a520;
 --real:light-dark(#257de0,#338ced);--be:light-dark(#00b894,#00a888);--dxy:light-dark(#f47230,#e76624);--risk:light-dark(#6a4ce2,#9887ef);--mom:light-dark(#f2a600,#d28e05);--un:light-dark(#e0115f,#e24d8b);--oil:light-dark(#ec4647,#eb6263);--vix:light-dark(#008a17,#0aac23)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0}
-h2{font-size:clamp(24px,3.2vw,34px);max-width:30ch}
+h1,h2{letter-spacing:-0.012em}
+h2{font-size:clamp(25px,3.2vw,36px);max-width:30ch}
 p{max-width:70ch}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.panel{background:var(--panel);border-radius:14px;padding:clamp(14px,2.2vw,24px)}
+.panel{background:var(--panel);border:1px solid light-dark(transparent,#222);border-radius:12px;padding:clamp(14px,2.2vw,24px)}
 .lede{color:var(--mute);margin:10px 0 18px}
 .note{font-size:13px;color:var(--mute)}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .btns button,select,input[type=number]{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
-.btns button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btns button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hlbg);outline-offset:2px}
 svg text{font-family:"Red Hat Text",system-ui,sans-serif}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:8px;white-space:nowrap;z-index:5;display:none}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:8px;white-space:nowrap;z-index:5;display:none}
 .chart{position:relative;width:100%}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -45,30 +47,40 @@ svg text{font-family:"Red Hat Text",system-ui,sans-serif}
 <body>
 
 <style>
-.hero{background:var(--band);color:#fff}
+.hero{background:#000;color:#f2f2f2;color-scheme:dark;padding-top:16px}
+.top{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:clamp(22px,3.5vw,44px);font-size:14px;color:#a3a3a3}
+.mark{display:flex;align-items:center;gap:8px;color:#f2f2f2;font:600 15px "Red Hat Display",sans-serif}
+.topr{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.topr a{color:#d4d4d4}
+.seg{display:inline-flex;border:1px solid #333;border-radius:22px;padding:2px}
+.seg button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:transparent;color:#cfcfcf;cursor:pointer}
+.seg button[aria-pressed=true]{background:#f2f2f2;color:#000}
+.hero .panel{background:transparent;border:0;border-top:1px solid #262626;border-radius:0;padding:14px 0 0}
 .hero h1{font-size:clamp(32px,4.6vw,52px);max-width:22ch}
-.hero .lede{color:#c9d3ea;max-width:62ch;font-size:17px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin:22px 0 26px}
+.hero .lede{color:#b8b8b8;max-width:62ch;font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:16px 14px;margin:22px 0 26px}
 .fig b{display:block;font:700 clamp(26px,3vw,34px)/1.1 "Red Hat Display",sans-serif}
-.fig span{font-size:14px;color:#c9d3ea}
-.fig.hot b{color:#ff6b9e}
-.by{font-size:14px;color:#c9d3ea;margin:-8px 0 16px}
+.fig span{font-size:14px;color:#a3a3a3}
+.fig.gold b{color:#e8b84a}
+.by{font-size:14px;color:#9a9a9a;margin:-8px 0 16px}
 .by a{color:#fff}
 .ctl{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between}
 .ctl .lab{font-size:14px;color:var(--mute)}
 </style>
 <header class="band hero">
  <div class="wrap">
+  <div class="top"><span class="mark"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25 9.5 9h13L27 25z" fill="#c9971c"/><path d="M9.5 9h13l-1.6 6H11.1z" fill="#f2d27a"/></svg>Gold price drivers</span>
+   <div class="topr"><a href="https://github.com/khawar89/gold-price-drivers">Code and data</a><div class="seg" id="themeB" role="group" aria-label="Colour theme"><button type="button" data-t="auto" aria-pressed="true">Auto</button><button type="button" data-t="light" aria-pressed="false">Light</button><button type="button" data-t="dark" aria-pressed="false">Dark</button></div></div></div>
   <h1>Gold follows the dollar and real interest rates, not the stock market or the war headlines</h1>
   <p class="lede">Twenty years of monthly data: gold rises when the dollar and inflation-adjusted interest rates fall. Its link to US stocks is weak and flips sign. In 2026 the Iran war pushed oil up, the oil shock pushed the Fed towards hikes, and gold fell from $5,502 on 29 January to about $3,770 in December, down 31%.</p>
   <div class="figs">
-   <div class="fig"><b id="f1"></b><span id="f1l">Gold, latest monthly average (USD/oz)</span></div>
-   <div class="fig hot"><b id="f2"></b><span id="f2l">Below the recent monthly-average peak</span></div>
+   <div class="fig gold"><b id="f1"></b><span id="f1l">Gold, latest monthly average (USD/oz)</span></div>
+   <div class="fig"><b id="f2"></b><span id="f2l">Below the recent monthly-average peak</span></div>
    <div class="fig"><b id="f3"></b><span>Correlation of monthly gold and S&amp;P 500 returns, before 2022 → since 2022</span></div>
    <div class="fig"><b id="f4"></b><span>Share of monthly gold moves the drivers explain since 2022</span></div>
   </div>
-  <p class="by">Analysis by Khawar Naeem, written December 2026, data through <span id="dThru"></span>. Educational, not investment advice. <a href="https://github.com/khawar89/gold-price-drivers">Code and data on GitHub</a>.</p>
-  <div class="panel" style="color:var(--ink)">
+  <p class="by">Analysis by Khawar Naeem, written December 2026, data through <span id="dThru"></span>. Educational, not investment advice.</p>
+  <div class="panel">
    <div class="ctl">
     <div><span class="lab">Window</span><div class="btns" id="winB"></div></div>
     <div><span class="lab">Compare with</span><div class="btns" id="drvB"></div></div>
@@ -81,9 +93,9 @@ svg text{font-family:"Red Hat Text",system-ui,sans-serif}
 </header>
 
 <style>
-nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--panel);border-bottom:1px solid var(--rule)}
+nav.scroll{display:flex;gap:6px;padding:8px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--rule)}
 nav a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:18px}
-nav a:hover,nav a:focus-visible{background:var(--bg)}
+nav a:hover,nav a:focus-visible{background:var(--panel)}
 @media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:4}}
 </style>
 <nav class="scroll" aria-label="Sections"><a href="#question">The question</a><a href="#checkin">Monthly check-in</a><a href="#weights">Weights</a><a href="#stocks">Stocks</a><a href="#break">2022 break</a><a href="#war">Iran war</a><a href="#sim">Simulator</a><a href="#timing">Timing</a><a href="#rules">Rules</a><a href="#learn">Learn</a><a href="#critique">Assumptions</a><a href="#method">Method</a></nav>
@@ -96,7 +108,7 @@ nav a:hover,nav a:focus-visible{background:var(--bg)}
 .ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px;align-items:start}
 @media(max-width:760px){.ask{grid-template-columns:1fr}}
 .ask div{padding:14px 16px;border-radius:12px;background:var(--panel)}
-.ask .new{border:2px solid var(--acc)}
+.ask .new{border:2px solid var(--hlbg)}
 .ask small{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 </style>
 <section class="band" id="question">
@@ -133,8 +145,9 @@ nav a:hover,nav a:focus-visible{background:var(--bg)}
 .rng span{font-size:13px;color:var(--mute)}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .act button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
-.act button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-#checkin{background:var(--panel);border-block:1px solid var(--rule)}
+.act button.pri{background:var(--hlbg);border-color:var(--hlbg);color:#111;font-weight:600}
+#checkin,#sim{background:var(--panel);border-block:1px solid var(--rule)}
+#sim .panel{background:var(--bg)}
 #checkin .panel{background:var(--bg)}
 #checkin .rng div{background:var(--panel)}
 #checkin .inp input{background:var(--panel)}
@@ -231,7 +244,7 @@ nav a:hover,nav a:focus-visible{background:var(--bg)}
 <style>
 .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
-.big{font:700 clamp(36px,5vw,56px)/1 "Red Hat Display",sans-serif;color:var(--acc)}
+.big{font:700 clamp(36px,5vw,56px)/1 "Red Hat Display",sans-serif;color:var(--hl)}
 </style>
 <section class="band" id="break" style="padding-top:0">
  <div class="wrap">
@@ -291,7 +304,7 @@ nav a:hover,nav a:focus-visible{background:var(--bg)}
 .sl{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:4px 10px;align-items:center;margin:10px 0}
 .sl label{font-size:14px}
 .sl output{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
-.sl input{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
+.sl input{grid-column:1/-1;width:100%;accent-color:var(--hlbg);height:28px}
 .res .big{color:var(--ink)}
 .res .big.up{color:var(--be)}.res .big.dn{color:var(--acc)}
 .kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px;margin-top:12px}
@@ -301,7 +314,7 @@ nav a:hover,nav a:focus-visible{background:var(--bg)}
 .cbar i{position:absolute;top:0;height:14px;border-radius:3px}
 .cbar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px solid var(--mute)}
 </style>
-<section class="band" id="sim" style="padding-top:0">
+<section class="band" id="sim">
  <div class="wrap">
   <h2>Play with it: what would gold do if…</h2>
   <p class="lede">Set one month's moves in each driver, or replay a real month. The model returns gold's implied move with its uncertainty range. Replays show what actually happened next to the model.</p>
@@ -333,7 +346,7 @@ nav a:hover,nav a:focus-visible{background:var(--bg)}
 <style>
 .oos .bar{grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.2em}
 </style>
-<section class="band" id="timing" style="padding-top:0">
+<section class="band" id="timing">
  <div class="wrap">
   <h2>Can any of this tell you when to buy or sell? Not month to month</h2>
   <p class="lede">Each model was re-estimated every month from 2011 using only data available at the time, then asked to predict gold over the following one and three months (skipping one month, so averaging cannot fake a signal). A score above zero beats simply assuming gold's past average return.</p>
@@ -382,7 +395,8 @@ nav a:hover,nav a:focus-visible{background:var(--bg)}
 
 <style>
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px}
-.cards div{background:var(--panel);border-radius:12px;padding:14px 16px;border-top:4px solid var(--c,var(--ink))}
+.cards div{background:var(--panel);border-radius:12px;padding:14px 16px}
+.cards h3::before{content:"";display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--c);margin-right:9px;vertical-align:1px}
 .cards h3{font-size:17px;margin-bottom:6px}
 .cards p{margin:0 0 6px;font-size:15px}
 .eq{font:500 clamp(15px,1.9vw,19px)/1.6 "Red Hat Display",sans-serif;background:var(--panel);border-radius:12px;padding:14px 18px;margin-top:16px;overflow-x:auto}
@@ -700,6 +714,9 @@ refBtns();fillCI();ciCalc();drawLog();
  let pk=0,pkI=0,dd=0,ddI=0,ddP=0;for(let i=0;i<=lastI;i++){if(S.gold[i]>pk){pk=S.gold[i];pkI=i;}const d=S.gold[i]/pk-1;if(d<dd){dd=d;ddI=i;ddP=pkI;}}
  $('tm5').textContent=Math.round(-100*dd)+'%';$('tm6').textContent=S.t[ddP].getUTCFullYear()+' to '+S.t[ddI].getUTCFullYear();$('tm7').textContent=Math.round(100*(1-S.gold[lastI]/pk))+'%';
  const h=OOS.map(o=>o[3]);$('oosHit').textContent=`Direction hit rates ranged from ${Math.min(...h).toFixed(0)} to ${Math.max(...h).toFixed(0)}%, against ${OOS[0][4].toFixed(0)}% for simply assuming that gold goes up, because gold rose in most quarters.`;}
+{const h=document.documentElement,B=[...document.querySelectorAll('#themeB button')];let cur='auto';try{cur=localStorage.getItem('goldExplorer.theme')||'auto'}catch(e){}
+ const set=t=>{cur=t;B.forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(t==='auto'){if(window.__hostTheme)h.dataset.theme=window.__hostTheme;else delete h.dataset.theme;try{localStorage.removeItem('goldExplorer.theme')}catch(e){}}else{h.dataset.theme=t;try{localStorage.setItem('goldExplorer.theme',t)}catch(e){}}};
+ B.forEach(b=>b.onclick=()=>set(b.dataset.t));set(cur==='light'||cur==='dark'?cur:'auto');}
 // ---------- draw + resize
 const all=()=>{drawHero();drawRC();drawAt();drawEv();ciCalc();};
 all();let lw=document.body.clientWidth;const ro=new ResizeObserver(()=>{if(Math.abs(document.body.clientWidth-lw)>4){lw=document.body.clientWidth;all();}});ro.observe(document.body);

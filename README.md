@@ -6,7 +6,7 @@
 
 [![The explorer's opening screen: gold price since 2016 with events marked, and the 10-year real yield below it](assets/hero.png)](https://khawar89.github.io/gold-price-drivers/)
 
-Gold peaked at $5,502 an ounce on 29 January 2026 and fell to about $3,770 by mid-December, down 31%, during a year in which a war involving a major oil producer would normally have lifted it. This project explains why, using 20 years of public monthly data and models simple enough to check by hand. Every number on the page is recomputed in the browser from the embedded data, and a GitHub Action refreshes the data every month.
+Gold peaked at $5,502 an ounce on 29 January 2026 and fell to about $3,770 by mid-December, down 31%, during a year in which a war involving a major oil producer would normally have lifted it. This project explains why, using 20 years of public monthly data and models simple enough to check by hand. Every number on the page is recomputed in the browser from the embedded data, and a GitHub Action refreshes the data every month. The page has light, dark and automatic themes (switch at the top right) and works on phones.
 
 *Educational analysis, not investment advice.*
 
