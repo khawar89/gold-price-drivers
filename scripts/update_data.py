@@ -187,13 +187,23 @@ def latest_daily(df):
     dxy = 50.14348112 * np.prod([r[k] ** w for k, w in DXY_W.items()])
     last["dxy"] = (round(float(dxy), 2), common.index[-1].date())
     gold_note = None
-    try:  # optional: latest gold spot from Stooq; falls back to the latest monthly average
-        txt = get("https://stooq.com/q/l/?s=xauusd&f=sd2t2c&h&e=csv", "stooq_xauusd.csv")
-        q = pd.read_csv(io.StringIO(txt))
+    try:  # 1) latest gold spot from Stooq
+        q = pd.read_csv(io.StringIO(get("https://stooq.com/q/l/?s=xauusd&f=sd2t2c&h&e=csv", "stooq_xauusd.csv")))
         gv, gd = float(q["Close"].iloc[0]), pd.to_datetime(q["Date"].iloc[0]).date()
         last["gold"] = (round(gv, 1), gd)
         gold_note = f"the Stooq spot quote of {gd:%-d %B %Y}"
-    except Exception:
+    except Exception as e:
+        print(f"Stooq gold quote unavailable ({e}); trying Yahoo Finance.")
+    if gold_note is None:
+        try:  # 2) COMEX gold futures (GC=F) from Yahoo Finance, close to spot
+            j = json.loads(get("https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=5d&interval=1d", "yahoo_gcf.json"))
+            meta = j["chart"]["result"][0]["meta"]
+            gv, gd = float(meta["regularMarketPrice"]), dt.datetime.fromtimestamp(meta["regularMarketTime"], dt.timezone.utc).date()
+            last["gold"] = (round(gv, 1), gd)
+            gold_note = f"the COMEX gold futures price (Yahoo Finance) of {gd:%-d %B %Y}, which runs slightly above spot"
+        except Exception as e:
+            print(f"Yahoo gold quote unavailable ({e}); using the latest monthly average.")
+    if gold_note is None:  # 3) fall back to the latest monthly average, clearly labelled
         last["gold"] = (round(float(df.gold.iloc[-1]), 1), df.index[-1].date())
         gold_note = f"the {df.index[-1]:%B %Y} monthly average (replace it with today's spot price)"
     f = lambda d: f"{d:%-d %b}"

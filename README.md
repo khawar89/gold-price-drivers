@@ -227,7 +227,7 @@ assets/                        screenshots and the social preview image
 
 ## Sources and references
 
-**Data:** World Bank Commodity Price Data; Robert Shiller, *Irrational Exuberance* data; US Energy Information Administration; Federal Reserve Board H.10; US Bureau of Labor Statistics; Federal Reserve Bank of St. Louis (FRED); LBMA gold price for the December 2026 default.
+**Data:** World Bank Commodity Price Data; Robert Shiller, *Irrational Exuberance* data; US Energy Information Administration; Federal Reserve Board H.10; US Bureau of Labor Statistics; Federal Reserve Bank of St. Louis (FRED); the latest gold quote for the check-in comes from Stooq or, failing that, Yahoo Finance (COMEX futures), else the latest monthly average.
 
 **Research and market sources**
 
